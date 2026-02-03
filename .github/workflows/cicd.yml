@@ -1,0 +1,48 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [master]
+
+env:
+  IMAGE_NAME: e_library
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to DockerHub
+        uses: docker/login-action@v3
+        with:
+          username: mukulbedi925
+          password: dckr_pat_WcaSgyifGLwhaqLv-hip2-s66tw
+
+      - name: Build and push Docker image
+        run: |
+          IMAGE=mukulbedi925/e_library
+          SHA=${{ github.sha }}
+          docker build -t $IMAGE:latest -t $IMAGE:$SHA .
+          docker push $IMAGE:latest
+          docker push $IMAGE:$SHA
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 45.122.121.202
+          username: noidaserver
+          key: b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZWQyNTUxOQAAACB2vZa53ByzVA9JoqTEapZ3n2+vQh8NJRuaOUC+trNHUwAAAJiBSsIFgUrCBQAAAAtzc2gtZWQyNTUxOQAAACB2vZa53ByzVA9JoqTEapZ3n2+vQh8NJRuaOUC+trNHUwAAAEDAhCSZYyEc9Sxe7JlUC3iUM+OXVHmGlmT89HuwHeue2na9lrncHLNUD0mipMRqlnefb69CHw0lG5o5QL62s0dTAAAADmdpdGh1Yi1hY3Rpb25zAQIDBAUGBw==
+          script: |
+            set -e
+            docker login -u mukulbedi925 -p dckr_pat_WcaSgyifGLwhaqLv-hip2-s66tw
+            mkdir -p /opt/e_library
+            cd /opt/e_library
+            docker compose pull
+            docker compose up -d
+            docker image prune -f
