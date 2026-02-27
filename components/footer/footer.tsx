@@ -31,17 +31,45 @@ export default function Footer() {
               Revolutionary legal technology platform powered by AI and quantum computing principles.
             </p>
 
-            <div className="flex space-x-4">
-              <Button variant="outline" size="sm" onClick={() => router.push("/contact")}>
-                <Mail className="w-4 h-4" />
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => router.push("/contact")}>
-                <Phone className="w-4 h-4" />
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => router.push("/contact")}>
-                <MapPin className="w-4 h-4" />
-              </Button>
-            </div>
+           <div className="flex space-x-4">
+
+  {/* Email */}
+  <button
+    onClick={() => router.push("/contact")}
+    className="w-11 h-11 rounded-xl 
+    bg-white/10 backdrop-blur-sm
+    border border-white/20
+    flex items-center justify-center
+    hover:bg-white/20 transition-all duration-300"
+  >
+    <Mail className="w-5 h-5 text-blue-400" />
+  </button>
+
+  {/* Phone */}
+  <button
+    onClick={() => router.push("/contact")}
+    className="w-11 h-11 rounded-xl 
+    bg-white/10 backdrop-blur-sm
+    border border-white/20
+    flex items-center justify-center
+    hover:bg-white/20 transition-all duration-300"
+  >
+    <Phone className="w-5 h-5 text-emerald-400" />
+  </button>
+
+  {/* Location */}
+  <button
+    onClick={() => router.push("/contact")}
+    className="w-11 h-11 rounded-xl 
+    bg-white/10 backdrop-blur-sm
+    border border-white/20
+    flex items-center justify-center
+    hover:bg-white/20 transition-all duration-300"
+  >
+    <MapPin className="w-5 h-5 text-indigo-400" />
+  </button>
+
+</div>
           </div>
 
           {/* Services */}
@@ -50,7 +78,7 @@ export default function Footer() {
             <ul className="space-y-2 text-gray-400">
               <li><Link href="/case-laws" className="hover:text-white transition-colors">Case Law Search</Link></li>
               <li><Link href="/documents" className="hover:text-white transition-colors">Document Generation</Link></li>
-              <li><Link href="/library" className="hover:text-white transition-colors">Legal Library</Link></li>
+             
               <li><Link href="/valuation" className="hover:text-white transition-colors">Valuation Reports</Link></li>
             </ul>
           </div>
@@ -80,10 +108,12 @@ export default function Footer() {
 
         <div className="border-t border-gray-800 pt-8 text-center">
           <p className="text-gray-400">
-            © 2024 iTax Easy Private Limited. All rights reserved. | Powered by Itaxeasy
+            © {new Date().getFullYear()} Itax Easy Private Limited. All rights reserved. | Powered by Itaxeasy
           </p>
+
         </div>
       </div>
     </footer>
   )
 }
+  

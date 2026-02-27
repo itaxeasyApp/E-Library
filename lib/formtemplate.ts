@@ -1,4 +1,3 @@
-// formTemplates.ts
 
 export interface FormData {
   [key: string]: string | undefined;

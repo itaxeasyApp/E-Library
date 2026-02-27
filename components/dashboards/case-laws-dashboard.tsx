@@ -1458,104 +1458,109 @@ export function CaseLawsDashboard() {
             </div>
           </TabsContent>
 
-          <TabsContent value="browse" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {statsLoading
-                ? Array.from({ length: 5 }).map((_, idx) => (
-                    <Card
-                      key={`skeleton-${idx}`}
-                      className="p-6 space-y-4 animate-pulse bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-                    >
-                      <div className="h-5 w-1/2 bg-gray-300 dark:bg-gray-600 rounded" />
-                      <div className="h-8 w-1/3 bg-gray-300 dark:bg-gray-600 rounded" />
-                      <div className="h-10 w-full bg-gray-200 dark:bg-gray-700 rounded mt-2" />
-                    </Card>
-                  ))
-                : [
-                    "ITAT",
-                    "GST",
-                    "INCOME_TAX",
-                    "HIGH_COURT",
-                    "SUPREME_COURT",
-                  ].map((category) => (
-                    <Card
-                      key={category}
-                      className="hover:shadow-lg dark:hover:shadow-gray-700/25 transition-shadow cursor-pointer bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-                    >
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-gray-900 dark:text-white">
-                          <Gavel className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                          {category.replace("_", " ")}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-2">
-                          <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                            {categoryCounts[category] ?? 0}
-                          </p>
-                          <p className="text-sm text-gray-600 dark:text-gray-300">
-                            Available cases
-                          </p>
+         <TabsContent value="browse" className="space-y-6">
 
-                          <Button
-                            variant="outline"
-                            className="w-full border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-                            disabled={actionLoading}
-                            onClick={async () => {
-                              if (actionLoading) return;
-                              
-                              if (!hasEnoughCredits(creditCosts.CASE_LAW_SEARCH)) {
-                                toast({
-                                  title: "Insufficient Credits",
-                                  description: "You need 1 credit to browse cases. Please add more credits.",
-                                  variant: "destructive",
-                                });
-                                return;
-                              }
+  {/* Container width kam kiya */}
+  <div className="max-w-6xl mx-auto">
 
-                              setActionLoading(true);
-                              try {
-                                const success = await spendCredits(creditCosts.CASE_LAW_SEARCH, "Browse category");
-                                if (success) {
-                                  // Set the selected category
-                                  setSelectedCategory(category);
-                                  
-                                  // Switch to search tab
-                                  setActiveTab("search");
-                                  
-                                  // Reset search query and other filters for clean search
-                                  setSearchQuery("");
-                                  setCurrentPage(1);
-                                  
-                                  // Trigger a search with this category
-                                  const formInput = getFormInputByCategory(category);
-                                  searchCases(formInput);
-                                  
-                                  toast({
-                                    title: "Credit Deducted",
-                                    description: "1 credit deducted for browsing cases",
-                                  });
-                                }
-                              } catch (error) {
-                                console.error('Error spending credits for category browse:', error);
-                                toast({
-                                  title: "Error",
-                                  description: "Failed to process credit deduction",
-                                  variant: "destructive",
-                                });
-                              } finally {
-                                setActionLoading(false);
-                              }
-                            }}
-                          >
-                            {actionLoading ? "Loading..." : "Browse Cases"}
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-            </div>
-          </TabsContent>
+    {/* Single Row Layout */}
+    <div className="flex justify-between gap-6">
+
+      {statsLoading
+        ? Array.from({ length: 5 }).map((_, idx) => (
+            <Card
+              key={`skeleton-${idx}`}
+              className="w-52 p-4 rounded-xl border border-blue-100 bg-blue-50 animate-pulse"
+            >
+              <div className="h-4 w-1/2 bg-blue-100 rounded mb-3" />
+              <div className="h-6 w-1/3 bg-blue-200 rounded mb-4" />
+              <div className="h-8 w-full bg-blue-100 rounded" />
+            </Card>
+          ))
+        : [
+            "ITAT",
+            "GST",
+            "INCOME_TAX",
+            "HIGH_COURT",
+            "SUPREME_COURT",
+          ].map((category) => (
+            <Card
+              key={category}
+              className="w-52 bg-gradient-to-br from-blue-50 to-white border border-blue-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+            >
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-gray-800">
+                  <Gavel className="h-4 w-4 text-blue-600" />
+                  {category.replace("_", " ")}
+                </CardTitle>
+              </CardHeader>
+
+              <CardContent>
+                <div className="space-y-2">
+
+                  <p className="text-2xl font-bold text-blue-600">
+                    {categoryCounts[category] ?? 0}
+                  </p>
+
+                  <p className="text-xs text-gray-500">
+                    Available Cases
+                  </p>
+
+                  <Button
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm"
+                    disabled={actionLoading}
+                    onClick={async () => {
+                      if (actionLoading) return;
+
+                      if (!hasEnoughCredits(creditCosts.CASE_LAW_SEARCH)) {
+                        toast({
+                          title: "Insufficient Credits",
+                          description: "You need 1 credit to browse cases.",
+                          variant: "destructive",
+                        });
+                        return;
+                      }
+
+                      setActionLoading(true);
+                      try {
+                        const success = await spendCredits(
+                          creditCosts.CASE_LAW_SEARCH,
+                          "Browse category"
+                        );
+
+                        if (success) {
+                          setSelectedCategory(category);
+                          setActiveTab("search");
+                          setSearchQuery("");
+                          setCurrentPage(1);
+
+                          const formInput =
+                            getFormInputByCategory(category);
+
+                          searchCases(formInput);
+
+                          toast({
+                            title: "Credit Deducted",
+                            description:
+                              "1 credit deducted for browsing cases",
+                          });
+                        }
+                      } finally {
+                        setActionLoading(false);
+                      }
+                    }}
+                  >
+                    {actionLoading ? "Loading..." : "Browse"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+    </div>
+  </div>
+
+</TabsContent>
+
 
           <TabsContent value="analytics" className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

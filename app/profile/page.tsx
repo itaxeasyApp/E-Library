@@ -6,6 +6,9 @@ import { TransactionDetailsDialog } from "@/components/transaction-details-dialo
 import { EditProfileDialog } from "@/components/edit-profile-dialog";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
+
+
+
 import {
   Card,
   CardContent,
@@ -48,6 +51,8 @@ export default function ProfilePage() {
   const [selectedTransaction, setSelectedTransaction] = useState<any>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [openBilling, setOpenBilling] = useState(false);
+  
 
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
@@ -106,6 +111,44 @@ export default function ProfilePage() {
     console.log("✅ Updated User Data:", formData);
     setIsEditing(false);
   };
+
+
+  const handlePayment = async () => {
+  try {
+    const res = await fetch("/api/razorpay/order", {
+      method: "POST",
+    });
+
+    const data = await res.json();
+
+   const options = {
+  key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+  amount: data.amount,
+  currency: "INR",
+  name: "E-Library",
+  description: "Premium Subscription",
+  order_id: data.id,
+  handler: function (response: any) {
+    console.log("Payment Success:", response);
+
+    setOpenBilling(false);
+
+    setTimeout(() => {
+      router.push("/case-laws");
+    }, 700);
+  },
+  theme: {
+    color: "#2563eb",
+  },
+};
+
+
+    const rzp = new (window as any).Razorpay(options);
+    rzp.open();
+  } catch (error) {
+    console.error("Payment error:", error);
+  }
+};
 
   const handleCreditPurchase = async (credits: number, amount: number) => {
     try {
@@ -609,19 +652,20 @@ export default function ProfilePage() {
                   <Settings className="mr-2 h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                   Edit Profile
                 </Button>
-
-                <Button
-                  variant="outline"
-                  className="w-full justify-start"
-                >
-                  <CreditCard className="mr-2 h-4 w-4 text-green-600 dark:text-green-400" />
-                  Payment Methods
-                </Button>
-
-            <Button variant="outline" className="w-full justify-start ml text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors" onClick={handleSignOut} >
-  <LogOut className="ml-2 h-5 w-5 text-red-600" />
-  <h5 className="ml-3 font-medium">Sign Out</h5>
+               <Button
+  variant="outline"
+  className="w-full justify-start"
+  onClick={() => setOpenBilling(true)}
+>
+  <CreditCard className="mr-2 h-4 w-4 text-green-600 dark:text-green-400" />
+  Payment Methods
 </Button>
+
+
+                <Button variant="outline" className="w-full justify-start ml text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors" onClick={handleSignOut} >
+                  <LogOut className="ml-2 h-5 w-5 text-red-600" />
+                  <h5 className="ml-3 font-medium">Sign Out</h5>
+                </Button>
               </CardContent>
             </Card>
 
@@ -641,6 +685,85 @@ export default function ProfilePage() {
         open={isEditProfileOpen}
         onOpenChange={setIsEditProfileOpen}
       />
+
+{openBilling && (
+  <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center z-50 px-4">
+
+    <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden">
+
+      {/* Close */}
+      <button
+        onClick={() => setOpenBilling(false)}
+        className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 text-lg"
+      >
+        ✕
+      </button>
+
+      {/* Header */}
+      <div className="bg-gradient-to-r from-indigo-600 to-blue-600 p-8 text-white">
+        <h2 className="text-2xl font-bold tracking-wide">
+          E-Library Premium
+        </h2>
+        <p className="text-sm opacity-90 mt-1">
+          Unlock full legal research power
+        </p>
+      </div>
+
+      {/* Body */}
+      <div className="p-8">
+
+        {/* Pricing */}
+        <div className="text-center mb-6">
+          <span className="inline-block bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+            MOST POPULAR
+          </span>
+
+          <div className="flex items-end justify-center gap-2">
+            <span className="text-4xl font-bold text-gray-900">₹499</span>
+            <span className="text-gray-500 mb-1">/ month</span>
+          </div>
+        </div>
+
+        {/* Features */}
+        <div className="space-y-3 mb-8">
+          <div className="flex items-center gap-3 text-sm text-gray-600">
+            <span className="text-green-500">✔</span>
+            Unlimited Case Law Access
+          </div>
+          <div className="flex items-center gap-3 text-sm text-gray-600">
+            <span className="text-green-500">✔</span>
+            Advanced AI Search
+          </div>
+          <div className="flex items-center gap-3 text-sm text-gray-600">
+            <span className="text-green-500">✔</span>
+            Download & Print Documents
+          </div>
+          <div className="flex items-center gap-3 text-sm text-gray-600">
+            <span className="text-green-500">✔</span>
+            Priority Support
+          </div>
+        </div>
+
+        {/* CTA */}
+        <button
+          onClick={handlePayment}
+          className="w-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white py-3 rounded-xl font-semibold shadow-md hover:shadow-lg hover:scale-[1.02] transition-all duration-200"
+        >
+          Pay Securely with Razorpay
+        </button>
+
+        {/* Security Info */}
+        <div className="mt-5 text-center text-xs text-gray-400">
+          🔒 256-bit encrypted secure payment powered by Razorpay
+        </div>
+
+      </div>
+    </div>
+  </div>
+)}
+
+
     </div>
   );
 }
+

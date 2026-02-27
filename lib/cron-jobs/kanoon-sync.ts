@@ -226,7 +226,8 @@ async function syncKanoonData(targetInput?: string) {
     
     // Fetch cases from pages 1 to 5 for comprehensive data
     const allCases: IKanoonResult[] = [];
-    const pagesToFetch = [3]; // Fetching first 10 pages for better coverage
+   const pagesToFetch = Array.from({ length: 200 }, (_, i) => i);
+ // Fetching first 10 pages for better coverage
 
     for (const pageNum of pagesToFetch) {
       try {
@@ -424,9 +425,7 @@ async function syncKanoonData(targetInput?: string) {
   } catch (error) {
     console.error('💥 Fatal error during Kanoon data sync:', error);
     throw error;
-  } finally {
-    await prisma.$disconnect();
-  }
+  } 
 }
 
 // Optional: Create a sync log table entry
@@ -440,44 +439,35 @@ async function logSyncStats(summary: any) {
 }
 
 // Schedule cron jobs for each category to run every 48 hours
+// Schedule cron job (Daily 2 AM IST)
 export function startKanoonSyncCron() {
-  console.log('🚀 Starting Kanoon sync cron jobs...');
-  console.log('📅 Scheduling syncs every Saturday starting at 2:47 AM IST with 5 min gap (UTC equivalent)...');
+  console.log("🚀 Starting Kanoon sync cron jobs...");
+  console.log("📅 Scheduling sync daily at 2:00 AM IST");
 
-const categories = [
-  { name: "ALL", minute: 45, hour: 7 },           // 1:15 PM IST
-  { name: "ITAT", minute: 50, hour: 7 },          // 1:20 PM IST
-  { name: "GST", minute: 55, hour: 7 },           // 1:25 PM IST
-  { name: "INCOME_TAX", minute: 0, hour: 8 },     // 1:30 PM IST
-  { name: "HIGH_COURT", minute: 5, hour: 8 },     // 1:35 PM IST
-  { name: "SUPREME_COURT", minute: 10, hour: 8 }, // 1:40 PM IST
-  { name: "TRIBUNAL_COURT", minute: 15, hour: 8 } // 1:45 PM IST
-];
+  const cronExpression = "0 2 * * *"; // 2:00 AM
 
+  cron.schedule(
+    cronExpression,
+    async () => {
+      console.log("⏰ CRON triggered at:", new Date().toISOString());
 
-
-
-
-  categories.forEach(({ name, minute, hour }, index) => {
-    const cronExpression = `${minute} ${hour} * * 6`; // 5 = Friday UTC
-
-    console.log(`📅 Scheduling ${name} at UTC ${hour}:${minute.toString().padStart(2, '0')} (IST ~${2 + Math.floor((47 + index * 5) / 60)}:${(47 + index * 5) % 60})`);
-
-    cron.schedule(cronExpression, async () => {
-      console.log(`⏰ ${name} cron triggered at: ${new Date().toISOString()}`);
       try {
-        await syncKanoonData(name === "ALL" ? undefined : name);
-        console.log(`✅ ${name} sync completed`);
+        // Run for only GST + INCOME_TAX (as you requested)
+        await syncKanoonData("GST");
+        await syncKanoonData("INCOME_TAX");
+
+        console.log("✅ GST + INCOME_TAX sync completed");
       } catch (error) {
-        console.error(`❌ ${name} sync failed:`, error);
+        console.error("❌ Sync failed:", error);
       }
-    });
-  });
+    },
+    {
+      timezone: "Asia/Kolkata",
+    }
+  );
 
-  console.log('✅ All category cron jobs scheduled successfully');
+  console.log("✅ Cron scheduled successfully");
 }
-
-
 
 
 

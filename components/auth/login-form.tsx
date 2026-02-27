@@ -62,7 +62,7 @@ export function LoginForm() {
       if (result.user?.role === "admin") {
         router.push("/admin")
       } else {
-        router.push("/")
+        router.push("/home")
       }
     //  router.refresh()
     } catch (error: any) {

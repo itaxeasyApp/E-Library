@@ -57,4 +57,4 @@ export function initializeCronJobs() {
     console.log("⚠️ Cron jobs disabled");
   }
 }
- initializeCronJobs();
+initializeCronJobs();
