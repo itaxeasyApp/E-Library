@@ -1,26 +1,19 @@
-"use client"
+"use client";
 
-import React from "react"
-import { useState } from "react"
-
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Badge } from "@/components/ui/badge"
-
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import {
   Mail,
   Phone,
@@ -31,334 +24,415 @@ import {
   Building,
   CheckCircle,
   Link2,
-} from "lucide-react"
+  Loader2,
+} from "lucide-react";
 
-type Method = {
-  icon: React.ReactElement
-  title: string
-  description: string
-  contact: string
-  availability: string
-  action: string
-  color: "indigo",
+type ContactCategory = "general" | "technical" | "billing";
+
+type FormState = {
+  name: string;
+  email: string;
+  subject: string;
+  category: ContactCategory | "";
+  message: string;
+};
+
+const SUPPORT_EMAIL = "info@itaxeasy.com";
+const PHONE_E164 = "+918770877270"; // tel requires +91...
+const PHONE_DISPLAY = "+91 8770877270";
+const WHATSAPP_NUMBER = "918770877270"; // whatsapp wa.me requires countrycode+number, no +
+
+function buildGmailLink(
+  to: string,
+  params?: Record<string, string | undefined>
+) {
+  const url = new URL("https://mail.google.com/mail/");
+
+  url.searchParams.set("view", "cm");
+  url.searchParams.set("fs", "1");
+  url.searchParams.set("to", to);
+
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value && value.trim()) {
+        url.searchParams.set(key, value);
+      }
+    });
+  }
+
+  return url.toString();
 }
 
 export default function ContactPage() {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<FormState>({
     name: "",
     email: "",
-    phone: "",
     subject: "",
     category: "",
     message: "",
-  })
+  });
 
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSubmitted, setIsSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState<string>("");
+
+const mailtoInfo = useMemo(() => {
+  return buildGmailLink(SUPPORT_EMAIL, {
+    su: "Support Query - iTaxEasy",
+    body: "Hello iTaxEasy Team,",
+  });
+}, []);
+
+const mailtoTechnical = useMemo(() => {
+  return buildGmailLink(SUPPORT_EMAIL, {
+    su: "Technical Support - iTaxEasy",
+    body: "Hello Technical Team,",
+  });
+}, []);
+
+  const telHref = useMemo(() => `tel:${PHONE_E164}`, []);
+  const whatsappHref = useMemo(
+    () => `https://wa.me/${WHATSAPP_NUMBER}`,
+    []
+  );
+
+  const contactMethods = useMemo(
+    () => [
+      {
+        icon: <Mail className="w-4 h-4" />,
+        title: "Email",
+        contact: SUPPORT_EMAIL,
+        availability: "24/7",
+        href: mailtoInfo,
+        external: false,
+      },
+      {
+        icon: <Phone className="w-4 h-4" />,
+        title: "Phone",
+        contact: PHONE_DISPLAY,
+        availability: "Mon–Fri",
+        href: telHref,
+        external: false,
+      },
+      {
+        icon: <MessageSquare className="w-4 h-4" />,
+        title: "Live Chat",
+        contact: "WhatsApp",
+        availability: "Working Hours",
+        href: whatsappHref,
+        external: true,
+      },
+      {
+        icon: <HeadphonesIcon className="w-4 h-4" />,
+        title: "Technical",
+        contact: SUPPORT_EMAIL,
+        availability: "24/7",
+        href: mailtoTechnical,
+        external: false,
+      },
+    ],
+    [mailtoInfo, telHref, whatsappHref, mailtoTechnical]
+  );
+
+  const offices = useMemo(
+    () => [
+      {
+        city: "Noida",
+        address: "Sat 1, Flat - 811 Logix Zest Blossom",
+        postal: "Sector 143, Noida 201306 (U.P)",
+        phone: PHONE_DISPLAY,
+        email: SUPPORT_EMAIL,
+      },
+      {
+        city: "Gwalior",
+        address: "G-41, Gandhi Nagar",
+        postal: "Padav, Gwalior 474002 (M.P)",
+        phone: PHONE_DISPLAY,
+        email: SUPPORT_EMAIL,
+      },
+    ],
+    []
+  );
+
+  const onChange =
+    (key: keyof FormState) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setFormData((p) => ({ ...p, [key]: e.target.value }));
+    };
+
+  const onCategoryChange = (val: ContactCategory) => {
+    setFormData((p) => ({ ...p, category: val }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsSubmitting(true)
+    e.preventDefault();
+    setError("");
 
-    setTimeout(() => {
-      setIsSubmitted(true)
-      setIsSubmitting(false)
+    // minimal validation (practical)
+    if (!formData.name.trim()) return setError("Name is required.");
+    if (!formData.email.trim()) return setError("Email is required.");
+    if (!formData.subject.trim()) return setError("Subject is required.");
+    if (!formData.category) return setError("Category is required.");
+    if (!formData.message.trim()) return setError("Message is required.");
+
+    setIsSubmitting(true);
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = (await res.json().catch(() => null)) as
+        | { ok: boolean; message?: string }
+        | null;
+
+      if (!res.ok || !data?.ok) {
+        throw new Error(data?.message || "Failed to send message.");
+      }
+
+      setIsSubmitted(true);
       setFormData({
         name: "",
         email: "",
-        phone: "",
         subject: "",
         category: "",
         message: "",
-      })
-      setTimeout(() => setIsSubmitted(false), 3000)
-    }, 1500)
-  }
+      });
 
-  const contactMethods: Method[] = [
-    {
-      icon: <Mail className="w-6 h-6 text-indigo-600" />,
-      title: "Email Support",
-      description: "Write to our team",
-      contact: "info@itaxeasy.com",
-      availability: "24/7",
-      action: "Send Email",
-      color: "indigo"
-    },
-    {
-      icon: <Phone className="w-6 h-6 text-indigo-600" />,
-      title: "Phone Support",
-      description: "Call our experts",
-      contact: "+91 8770877270",
-      availability: "Mon–Fri",
-      action: "Call Now",
-      color: "indigo"
-    },
-    {
-      icon: <MessageSquare className="w-6 h-6 text-indigo-600" />,
-      title: "Live Chat",
-      description: "Instant help",
-      contact: "Website chat",
-      availability: "Working hours",
-      action: "Start Chat",
-      color: "indigo"
-    },
-    {
-      icon: <HeadphonesIcon className="w-6 h-6 text-indigo-600" />,
-      title: "Technical Help",
-      description: "Tech assistance",
-      contact: "info@itaxeasy.com",
-      availability: "24/7",
-      action: "Get Help",
-      color: "indigo"
-    },
-  ]
-
-  const offices = [
-    {
-      city: "Noida",
-      address: "Sat 1, Flat - 811 Logix Zest Blossom",
-      postal: "Noida Sector 143 Noida 201306 (U.P)",
-      phone: "8770877270",
-      email: "info@itaxeasy.com",
-    },
-    {
-      city: "Gandhi Nagar",
-      address: "G - 41, Gandhi Nagar, Near Defence Colony",
-      postal: "Padav Gwalior 474002 (M.P)",
-      phone: "8770877270",
-      email: "info@itaxeasy.com",
-    },
-  ]
+      setTimeout(() => setIsSubmitted(false), 2500);
+    } catch (err: any) {
+      setError(err?.message || "Something went wrong.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 transition-colors duration-300">
-      <div className="container mx-auto px-4 py-16 space-y-16">
-
+    <div className="w-full min-h-screen bg-white dark:bg-gray-950">
+      <div className="w-full max-w-6xl mx-auto px-3 sm:px-4 md:px-6 py-6 space-y-6">
         {/* HEADER */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+        <div className="text-center space-y-1 px-2">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-semibold">
             Contact Us
           </h1>
-          <p className="text-lg text-gray-600">
-            We’re here to help you anytime.
+          <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+            Reach our support team anytime.
           </p>
         </div>
 
-        {/* CONTACT METHODS */}
-        <div
-          className="p-6 rounded-2xl 
-             bg-gradient-to-br from-indigo-50 via-white to-purple-50 
-             dark:from-[#0F172A] dark:via-[#061236] dark:to-[#091f44] 
-             shadow-[0_18px_40px_rgba(15,23,42,0.08)] 
-             transition-all duration-300"
-        >
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {contactMethods.map((method, index) => (
-              <Card
-                key={index}
-                className="rounded-2xl shadow-md hover:shadow-xl transition hover:-translate-y-1"
-              >
-                <CardContent className="p-6 text-center space-y-4">
-                  {/* Icon Circle */}
-                  <div
-                    className={`mx-auto w-12 h-12 rounded-full 
-                        bg-${method.color}-100 dark:bg-${method.color}-700 
-                        flex items-center justify-center shadow-sm`}
-                  >
-                    {React.cloneElement(method.icon, {
-                      className: `w-6 h-6 text-${method.color}-600 dark:text-${method.color}-300`,
-                    })}
+        {/* CONTACT METHODS (CLICKABLE CARDS) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {contactMethods.map((m, i) => (
+            <a
+              key={i}
+              href={m.href}
+              target={m.external ? "_blank" : undefined}
+              rel={m.external ? "noopener noreferrer" : undefined}
+              className="block"
+            >
+              <Card className="rounded-md shadow-sm border transition hover:shadow-md hover:-translate-y-[1px] cursor-pointer">
+                <CardContent className="p-3 text-center space-y-1">
+                  <div className="mx-auto w-9 h-9 bg-gray-100 dark:bg-gray-800 rounded-md flex items-center justify-center text-indigo-600">
+                    {m.icon}
                   </div>
-
-                  {/* Title */}
-                  <h3 className="font-semibold text-lg text-gray-900 dark:text-white">
-                    {method.title}
-                  </h3>
-
-                  {/* Description */}
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    {method.description}
+                  <h3 className="text-sm font-medium">{m.title}</h3>
+                  <p className="text-[12px] text-gray-600 dark:text-gray-400 break-all">
+                    {m.contact}
                   </p>
-
-                  {/* Contact */}
-                  <p className="font-medium text-gray-900 dark:text-gray-200">
-                    {method.contact}
-                  </p>
-
-                  {/* Availability Badge */}
-                  <Badge
-                    variant="outline"
-                    className={`border-${method.color}-600 text-${method.color}-600 
-                        dark:border-${method.color}-300 dark:text-${method.color}-300`}
-                  >
-                    {method.availability}
+                  <Badge variant="outline" className="text-[10px]">
+                    {m.availability}
                   </Badge>
-
-                  {/* Action Button */}
-                  <Button
-                    variant="outline"
-                    className={`w-full border-${method.color}-600 text-${method.color}-600 
-                        hover:bg-${method.color}-600 hover:text-white 
-                        dark:border-${method.color}-300 dark:text-${method.color}-300 
-                        dark:hover:bg-${method.color}-400 dark:hover:text-gray-950 
-                        transition`}
-                  >
-                    {method.action}
-                  </Button>
                 </CardContent>
               </Card>
-            ))}
-          </div>
+            </a>
+          ))}
         </div>
 
-
-
-        {/* FORM + INFO */}
-        <div className="grid lg:grid-cols-2 gap-10">
-
-          {/* FORM */}
+        {/* MAIN GRID */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+          {/* LEFT COLUMN */}
           <div className="space-y-3">
-            <Card className="rounded-xl shadow-lg">
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <Send className="w-5 h-5 text-indigo-600" />
-                  Send Us a Message
+            {/* FORM */}
+            <Card className="rounded-md shadow-sm border">
+              <CardHeader className="py-3 px-3">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+                  <Send className="w-4 h-4 text-indigo-600" />
+                  Send Message
                 </CardTitle>
               </CardHeader>
 
-              <CardContent className="pt-2">
+              <CardContent className="px-3 pb-3 pt-0">
                 {isSubmitted ? (
-                  <div className="text-center py-8">
-                    <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
-                    <h3 className="text-base font-semibold text-green-600">
+                  <div className="text-center py-6">
+                    <CheckCircle className="w-7 h-7 text-green-500 mx-auto mb-2" />
+                    <p className="text-sm font-medium text-green-600">
                       Message Sent Successfully
-                    </h3>
+                    </p>
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                      Our team will reply shortly.
+                    </p>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-3">
-                    <div className="grid md:grid-cols-2 gap-3">
+                    {error ? (
+                      <div className="text-xs border border-red-200 bg-red-50 text-red-700 rounded-md px-3 py-2">
+                        {error}
+                      </div>
+                    ) : null}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <Input
-                        className="h-9"
+                        className="h-9 text-sm"
                         placeholder="Full Name"
                         required
                         value={formData.name}
-                        onChange={(e) =>
-                          setFormData({ ...formData, name: e.target.value })
-                        }
+                        onChange={onChange("name")}
                       />
                       <Input
-                        className="h-9"
+                        className="h-9 text-sm"
                         type="email"
                         placeholder="Email"
                         required
                         value={formData.email}
-                        onChange={(e) =>
-                          setFormData({ ...formData, email: e.target.value })
-                        }
+                        onChange={onChange("email")}
                       />
                     </div>
 
-                    <Select
-                      value={formData.category}
-                      onValueChange={(v) =>
-                        setFormData({ ...formData, category: v })
-                      }
-                    >
-                      <SelectTrigger className="h-9">
-                        <SelectValue placeholder="Select Category" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="general">General</SelectItem>
-                        <SelectItem value="technical">Technical</SelectItem>
-                        <SelectItem value="billing">Billing</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <Select
+                        value={formData.category || undefined}
+                        onValueChange={onCategoryChange}
+                      >
+                        <SelectTrigger className="h-9 text-sm">
+                          <SelectValue placeholder="Category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="general">General</SelectItem>
+                          <SelectItem value="technical">Technical</SelectItem>
+                          <SelectItem value="billing">Billing</SelectItem>
+                        </SelectContent>
+                      </Select>
 
-                    <Input
-                      className="h-9"
-                      placeholder="Subject"
-                      required
-                      value={formData.subject}
-                      onChange={(e) =>
-                        setFormData({ ...formData, subject: e.target.value })
-                      }
-                    />
+                      <Input
+                        className="h-9 text-sm"
+                        placeholder="Subject"
+                        required
+                        value={formData.subject}
+                        onChange={onChange("subject")}
+                      />
+                    </div>
 
                     <Textarea
-                      rows={1}
-                      className="resize-y"
-                      placeholder="Your message..."
+                      rows={2}
+                      className="text-sm resize-none"
+                      placeholder="Write your message..."
                       required
                       value={formData.message}
-                      onChange={(e) =>
-                        setFormData({ ...formData, message: e.target.value })
-                      }
+                      onChange={onChange("message")}
                     />
 
                     <Button
                       type="submit"
+                      className="w-full h-10 text-sm"
                       disabled={isSubmitting}
-                      className="w-full h-9 bg-gradient-to-r from-indigo-600 to-purple-600"
                     >
-                      {isSubmitting ? "Sending..." : "Send Message"}
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Sending...
+                        </>
+                      ) : (
+                        "Send Message"
+                      )}
                     </Button>
+
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400 text-center">
+                      By submitting, you agree to be contacted by iTaxEasy support.
+                    </p>
                   </form>
                 )}
               </CardContent>
             </Card>
 
             {/* QUICK LINKS */}
-            <Card className="rounded-2xl shadow-md">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Link2 className="w-5 h-5 text-indigo-600" />
+            <Card className="rounded-md shadow-sm border">
+              <CardHeader className="py-3 px-3">
+                <CardTitle className="flex gap-2 text-sm font-semibold">
+                  <Link2 className="w-4 h-4 text-indigo-600" />
                   Quick Links
                 </CardTitle>
               </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-4">
-                <Button variant="outline">FAQ</Button>
-                <Button variant="outline">Pricing</Button>
-                <Button variant="outline">Support</Button>
-                <Button variant="outline">Documentation</Button>
+
+              <CardContent className="p-3 grid grid-cols-2 gap-2">
+                <Button asChild size="sm" variant="outline" className="h-9 text-sm">
+                  <Link href="/faq">FAQ</Link>
+                </Button>
+                <Button asChild size="sm" variant="outline" className="h-9 text-sm">
+                  <Link href="/pricing">Pricing</Link>
+                </Button>
+                <Button asChild size="sm" variant="outline" className="h-9 text-sm">
+                  <Link href="/support">Support</Link>
+                </Button>
+                <Button asChild size="sm" variant="outline" className="h-9 text-sm">
+                  <Link href="/docs">Docs</Link>
+                </Button>
               </CardContent>
             </Card>
           </div>
 
-          {/* INFO */}
-          <div className="space-y-6">
-            <Card className="rounded-2xl shadow-md">
-              <CardHeader>
-                <CardTitle className="flex gap-2">
-                  <Clock className="w-5 h-5 text-indigo-600" />
+          {/* RIGHT COLUMN */}
+          <div className="space-y-3">
+            <Card className="rounded-md shadow-sm border">
+              <CardHeader className="py-3 px-3">
+                <CardTitle className="flex gap-2 text-sm">
+                  <Clock className="w-4 h-4 text-indigo-600" />
                   Business Hours
                 </CardTitle>
               </CardHeader>
-              <CardContent className="text-sm space-y-2">
+              <CardContent className="p-3 text-sm space-y-1 text-gray-700 dark:text-gray-300">
                 <p>Mon–Fri: 9AM – 6PM</p>
                 <p>Saturday: 10AM – 4PM</p>
                 <p>Sunday: Closed</p>
               </CardContent>
             </Card>
 
-            <Card className="rounded-2xl shadow-md">
-              <CardHeader>
-                <CardTitle className="flex gap-2">
-                  <Building className="w-5 h-5 text-indigo-600" />
+            <Card className="rounded-md shadow-sm border">
+              <CardHeader className="py-2 px-2">
+                <CardTitle className="flex gap-2 text-sm">
+                  <Building className="w-4 h-4 text-indigo-600" />
                   Our Offices
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-6 text-sm">
+              <CardContent className="p-3 text-sm space-y-2">
                 {offices.map((o, i) => (
-                  <div key={i} className="space-y-1.5">
+                  <div key={i} className="space-y-1">
                     <h4 className="font-semibold text-base">{o.city}</h4>
-                    <p className="text-gray-600">{o.address}</p>
-                    <p className="text-gray-600">{o.postal}</p>
-                    <p className="font-medium">{o.phone}</p>
-                    <p className="text-indigo-600">{o.email}</p>
-                    {i < offices.length - 1 && (
-                      <hr className="my-4 border-gray-200" />
-                    )}
+                    <p className="text-gray-600 dark:text-gray-400">{o.address}</p>
+                    <p className="text-gray-600 dark:text-gray-400">{o.postal}</p>
+
+                    <a
+                      href={telHref}
+                      className="inline-flex items-center gap-2 text-indigo-600 hover:underline"
+                    >
+                      <Phone className="w-4 h-4" />
+                      {o.phone}
+                    </a>
+
+                    <div>
+                      <a
+                        href={mailtoInfo}
+                        className="inline-flex items-center gap-2 text-indigo-600 hover:underline break-all"
+                      >
+                        <Mail className="w-4 h-4" />
+                        {o.email}
+                      </a>
+                    </div>
+
+                    {i < offices.length - 1 ? (
+                      <hr className="my-3 border-gray-200 dark:border-gray-800" />
+                    ) : null}
                   </div>
                 ))}
               </CardContent>
@@ -367,5 +441,5 @@ export default function ContactPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

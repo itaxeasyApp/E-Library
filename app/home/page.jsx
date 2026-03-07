@@ -1,97 +1,66 @@
+
 "use client";
-import { lazy, Suspense, useEffect } from "react";
-import { useRouter } from "next/navigation";
+
+import { lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   Search,
   FileText,
-  Scale,
   Zap,
   Shield,
   Globe,
   TrendingUp,
 } from "lucide-react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
-import { jwtDecode } from "jwt-decode";
-//import type { JwtPayload } from "jsonwebtoken";
 
-// Lazy load the Chatbot component
 const Chatbot = lazy(() => import("@/components/chatbot/index"));
 
 export default function HomePage() {
-  const { user, loading, isTokenValid } = useAuth();
   const router = useRouter();
+  const { isAuthenticated } = useAuth();
 
-  useEffect(() => {
-    // Check authentication and token validity after loading completes
-    if (!loading) {
-      // Use the new isTokenValid utility
-      const tokenValid = isTokenValid();
-
-      if (!tokenValid || !user) {
-        console.log("Authentication check failed - Token valid:", tokenValid, "User exists:", !!user);
-        router.push("/dashboard");
-      }
+const handleRedirect = (path) => {
+      if (isAuthenticated) {
+      router.push(path);
+    } else {
+      router.push(`/auth/signin?redirect=${path}`);
     }
-  }, [user, router, loading, isTokenValid]);
-
-
-//   useEffect(() => {
-//   if (!loading) {
-//     console.log("Auth State:", {
-//       user,
-//       tokenValid: isTokenValid()
-//     });
-//   }
-// }, [user, loading, isTokenValid]);
-
-  // Show a smaller, more efficient loading indicator
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-blue-600"></div>
-      </div>
-    );
-  }
-
-  // Don't return null, display the landing page even if not authenticated
-  // This prevents the blank page while auth is being checked
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-      {/* Main Content */}
       <main className="flex-1">
+
         {/* Hero Section */}
         <section className="py-8 px-4">
           <div className="max-w-7xl mx-auto text-center">
-            <h2 className="text-5xl md:text-5xl font-bold mb-6"> {/* smaller heading */}
+            <h2 className="text-4xl font-bold mb-4">
               <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
                 Revolutionary
-              </span>
-              <br />
+              </span>{" "}
               <span className="text-gray-800 dark:text-white">
                 Legal Solutions
               </span>
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-300 mb-2 max-w-2xl mx-auto"> {/* smaller paragraph */}
+
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-6 max-w-2xl mx-auto">
               Experience the future of legal research with AI-powered document
-              management, quantum-speed case law search, and intelligent
-              document generation.
+              management and intelligent case law search.
             </p>
 
-            <div className="flex flex-wrap justify-center gap-4 mb-12">
-              <Badge className="px-4 py-2 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+            <div className="flex flex-wrap justify-center gap-4 mb-8">
+              <Badge className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
                 <Zap className="w-4 h-4 mr-2" />
                 AI-Powered
               </Badge>
-              <Badge className="px-4 py-2 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200">
+              <Badge className="px-3 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200">
                 <Shield className="w-4 h-4 mr-2" />
                 Secure & Compliant
               </Badge>
-              <Badge className="px-4 py-2 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200">
+              <Badge className="px-3 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200">
                 <Globe className="w-4 h-4 mr-2" />
                 Real-time Updates
               </Badge>
@@ -99,141 +68,142 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Feature Cards */}
+        <section className="py-6 px-4">
+          <div className="max-w-7xl mx-auto grid md:grid-cols-3 gap-6">
 
-        {/* Features Section */}
-        <section className="py-2 px-4">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid md:grid-cols-3 gap-8">
-              {/* Case Law Search */}
-              <Card className="group hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border-0">
-                <CardContent className="p-8">
-                  <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                    <Search className="w-8 h-8 text-white" />
-                  </div>
-                  <h3 className="text-2xl font-bold mb-4 text-gray-800 dark:text-white">
-                    AI Case Law Search
+            {/* CARD TEMPLATE */}
+            {[
+              {
+                icon: Search,
+                title: "AI Case Law Search",
+                desc: "Quantum-powered search across Supreme Court, High Courts & ITAT cases.",
+                list: [
+                  "Advanced semantic search",
+                  "Citation network analysis",
+                  "Real-time updates",
+                  "Precedent tracking",
+                ],
+                btn: "Explore Cases",
+                color: "bg-blue-600 hover:bg-blue-700",
+                path: "/case-laws",
+              },
+              {
+                icon: FileText,
+                title: "Smart Document Hub",
+                desc: "AI-powered document generation and management.",
+                list: [
+                  "Partnership deed generator",
+                  "HUF automation",
+                  "Reply templates",
+                  "Document analytics",
+                ],
+                btn: "Manage Documents",
+                color: "bg-purple-600 hover:bg-purple-700",
+                path: "/documents",
+              },
+              {
+                icon: TrendingUp,
+                title: "Valuation Intelligence",
+                desc: "Professional property and asset valuation.",
+                list: [
+                  "Property valuation",
+                  "Asset assessment",
+                  "Market analysis",
+                  "Compliance reports",
+                ],
+                btn: "Generate Reports",
+                color: "bg-green-600 hover:bg-green-700",
+                path: "/valuation",
+              },
+            ].map((card, index) => (
+              <Card
+                key={index}
+                className="flex flex-col p-6 bg-white dark:bg-gray-800 shadow-sm"
+              >
+                <CardContent className="flex flex-col flex-1 p-0">
+
+                  <card.icon className="w-8 h-8 mb-3 text-primary" />
+
+                  <h3 className="text-lg font-semibold mb-2">
+                    {card.title}
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-300 mb-4">
-                    Quantum-powered search across Supreme Court, High Courts,
-                    ITAT, and Income Tax Department cases.
+
+                  <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                    {card.desc}
                   </p>
+
                   <ul className="space-y-1 text-sm text-gray-600 dark:text-gray-400 mb-6">
-                    <li>• Advanced semantic search</li>
-                    <li>• Citation network analysis</li>
-                    <li>• Real-time case updates</li>
-                    <li>• Precedent tracking</li>
+                    {card.list.map((item, i) => (
+                      <li key={i}>• {item}</li>
+                    ))}
                   </ul>
-                  <Link href="/case-laws">
-                    <Button className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700">
-                      <Search className="w-4 h-4 mr-2" />
-                      Explore Cases
-                    </Button>
-                  </Link>
-                </CardContent>
-              </Card>
 
-              {/* Document Management */}
-              <Card className="group hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 border-0">
-                <CardContent className="p-8">
-                  <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                    <FileText className="w-8 h-8 text-white" />
-                  </div>
-                  <h3 className="text-2xl font-bold mb-4 text-gray-800 dark:text-white">
-                    Smart Document Hub
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-300 mb-6">
-                    AI-powered document generation and management with automated
-                    templates.
-                  </p>
-                  <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400 mb-6">
-                    <li>• Partnership deed generator</li>
-                    <li>• HUF deed automation</li>
-                    <li>• Reply letter templates</li>
-                    <li>• Document analytics</li>
-                  </ul>
-                  <Link href="/documents">
-                    <Button className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700">
-                      <FileText className="w-4 h-4 mr-2" />
-                      Manage Documents
+                  {/* BUTTON ALWAYS AT BOTTOM */}
+                  <div className="mt-auto">
+                    <Button
+                      className={`w-full ${card.color}`}
+                      onClick={() => handleRedirect(card.path)}
+                    >
+                      {card.btn}
                     </Button>
-                  </Link>
-                </CardContent>
-              </Card>
+                  </div>
 
-              {/* Valuation Reports */}
-              <Card className="group hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-0">
-                <CardContent className="p-8">
-                  <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-green-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                    <TrendingUp className="w-8 h-8 text-white" />
-                  </div>
-                  <h3 className="text-2xl font-bold mb-4 text-gray-800 dark:text-white">
-                    Valuation Intelligence
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-300 mb-6">
-                    Professional property and asset valuation with AI-powered
-                    market analysis.
-                  </p>
-                  <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400 mb-6">
-                    <li>• Property valuation</li>
-                    <li>• Asset assessment</li>
-                    <li>• Market analysis</li>
-                    <li>• Compliance reports</li>
-                  </ul>
-                  <Link href="/valuation">
-                    <Button className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700">
-                      <Scale className="w-4 h-4 mr-2" />
-                      Generate Reports
-                    </Button>
-                  </Link>
                 </CardContent>
               </Card>
-            </div>
+            ))}
+
           </div>
         </section>
 
-        {/* Stats Section */}
-        <section className="py-16 bg-white/50 dark:bg-gray-800/50">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-              <div>
-                <div className="text-3xl font-bold text-blue-600 mb-2">
-                  50,000+
-                </div>
-                <div className="text-gray-600 dark:text-gray-400">
-                  Case Laws
-                </div>
+        {/* Stats Section (From Second Image) */}
+        <section className="py-10 bg-white dark:bg-gray-900">
+          <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+
+            <div>
+              <div className="text-3xl font-bold text-blue-600">
+                50,000+
               </div>
-              <div>
-                <div className="text-3xl font-bold text-purple-600 mb-2">
-                  10,000+
-                </div>
-                <div className="text-gray-600 dark:text-gray-400">
-                  Documents
-                </div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-green-600 mb-2">
-                  5,000+
-                </div>
-                <div className="text-gray-600 dark:text-gray-400">Users</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-pink-600 mb-2">
-                  99.9%
-                </div>
-                <div className="text-gray-600 dark:text-gray-400">Uptime</div>
-              </div>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Case Laws
+              </p>
             </div>
+
+            <div>
+              <div className="text-3xl font-bold text-purple-600">
+                10,000+
+              </div>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Documents
+              </p>
+            </div>
+
+            <div>
+              <div className="text-3xl font-bold text-green-600">
+                5,000+
+              </div>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Users
+              </p>
+            </div>
+
+            <div>
+              <div className="text-3xl font-bold text-pink-600">
+                99.9%
+              </div>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Uptime
+              </p>
+            </div>
+
           </div>
         </section>
+
       </main>
 
-    
       <Suspense fallback={null}>
         <Chatbot />
       </Suspense>
     </div>
   );
 }
-
-

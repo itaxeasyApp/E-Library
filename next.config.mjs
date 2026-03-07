@@ -1,22 +1,55 @@
+// /** @type {import('next').NextConfig} */
+// const nextConfig = {
+//   output: 'standalone', 
+//   eslint: {
+//     ignoreDuringBuilds: true,
+//   },
+//   typescript: {
+//     ignoreBuildErrors: true,
+//   },
+//   images: {
+//     unoptimized: true,
+//   },
+//   reactStrictMode: true,
+//   compiler: {
+//     styledComponents: true,
+//   },
+// }
+
+// export default nextConfig
+
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone', 
+  output: "standalone",
+
   eslint: {
     ignoreDuringBuilds: true,
   },
+
   typescript: {
     ignoreBuildErrors: true,
   },
+
   images: {
     unoptimized: true,
   },
-  // Add React strict mode to help with development
+
   reactStrictMode: true,
-  // Configure compiler options to handle hydration issues better
+
   compiler: {
-    // Stale-while-revalidate to help with hydration
     styledComponents: true,
   },
-}
 
-export default nextConfig
+  // ✅ Fix for pdf.js-extract canvas error
+  webpack: (config) => {
+    config.resolve.alias = {
+      ...(config.resolve.alias || {}),
+      canvas: false,
+    };
+
+    return config;
+  },
+};
+
+export default nextConfig;

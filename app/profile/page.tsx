@@ -7,8 +7,6 @@ import { EditProfileDialog } from "@/components/edit-profile-dialog";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
 
-
-
 import {
   Card,
   CardContent,
@@ -52,22 +50,42 @@ export default function ProfilePage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [openBilling, setOpenBilling] = useState(false);
-  
 
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    displayName: user?.displayName || "",
-    email: user?.email || "",
-    role: user?.role || "",
-    lastLoggedin: user?.lastLoggedin || "",
-  });
 
-  // Authentication check
+  // const [formData, setFormData] = useState({
+  //   displayName: user?.displayName || "",
+  //   email: user?.email || "",
+  //   role: user?.role || "",
+  //   lastLoggedin: user?.lastLoggedin || "",
+  // });
+
+const [formData, setFormData] = useState({
+  displayName: "",
+  email: "",
+  role: "",
+  lastLoggedin: "",
+});
+
+useEffect(() => {
+  if (user) {
+    setFormData({
+      displayName: user.displayName || "",
+      email: user.email || "",
+      role: user.role || "",
+      lastLoggedin: user.lastLoggedin || "",
+    });
+  }
+}, [user]);
+
+
   useEffect(() => {
-    if (!access_token || !user) {
-      router.push("/auth/signin");
+    const token = sessionStorage.getItem("token");
+
+    if (!token) {
+      router.replace("/auth/signin");
     }
-  }, [access_token, user, router]);
+  }, []);
 
   // Separate effect for data initialization - runs only once on mount
   useEffect(() => {
@@ -112,43 +130,41 @@ export default function ProfilePage() {
     setIsEditing(false);
   };
 
-
   const handlePayment = async () => {
-  try {
-    const res = await fetch("/api/razorpay/order", {
-      method: "POST",
-    });
+    try {
+      const res = await fetch("/api/razorpay/order", {
+        method: "POST",
+      });
 
-    const data = await res.json();
+      const data = await res.json();
 
-   const options = {
-  key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-  amount: data.amount,
-  currency: "INR",
-  name: "E-Library",
-  description: "Premium Subscription",
-  order_id: data.id,
-  handler: function (response: any) {
-    console.log("Payment Success:", response);
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: data.amount,
+        currency: "INR",
+        name: "E-Library",
+        description: "Premium Subscription",
+        order_id: data.id,
+        handler: function (response: any) {
+          console.log("Payment Success:", response);
 
-    setOpenBilling(false);
+          setOpenBilling(false);
 
-    setTimeout(() => {
-      router.push("/case-laws");
-    }, 700);
-  },
-  theme: {
-    color: "#2563eb",
-  },
-};
+          setTimeout(() => {
+            router.push("/case-laws");
+          }, 700);
+        },
+        theme: {
+          color: "#2563eb",
+        },
+      };
 
-
-    const rzp = new (window as any).Razorpay(options);
-    rzp.open();
-  } catch (error) {
-    console.error("Payment error:", error);
-  }
-};
+      const rzp = new (window as any).Razorpay(options);
+      rzp.open();
+    } catch (error) {
+      console.error("Payment error:", error);
+    }
+  };
 
   const handleCreditPurchase = async (credits: number, amount: number) => {
     try {
@@ -170,7 +186,7 @@ export default function ProfilePage() {
               "Transaction history and user data refreshed:",
               userData
                 ? `Credits: ${userData.credits}`
-                : "No user data returned"
+                : "No user data returned",
             );
 
             // Show success toast
@@ -204,10 +220,7 @@ export default function ProfilePage() {
       <div className="container mx-auto py-8">
         <div className="text-center">
           <p>Please sign in to view your profile</p>
-          <Button
-            onClick={() => router.push("/auth/signin")}
-            className="mt-4"
-          >
+          <Button onClick={() => router.push("/auth/signin")} className="mt-4">
             Sign In
           </Button>
         </div>
@@ -224,7 +237,6 @@ export default function ProfilePage() {
     <div className="container mx-auto py-10 px-4">
       <div className="space-y-8">
         <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-
           {/* Title + Subtitle */}
           <div className="text-center md:text-left">
             <h1
@@ -261,10 +273,16 @@ export default function ProfilePage() {
               Refresh
             </Button>
 
-            <Button variant="outline" className="rounded-lg border-2 border-red-400 text-red-600 bg-white dark:border-red-500 dark:text-red-400 dark:bg-gray-900 hover:bg-red-50 dark:hover:bg-red-900 transition-all duration-300 ease-out shadow-sm" onClick={handleSignOut} > Sign Out </Button>
+            <Button
+              variant="outline"
+              className="rounded-lg border-2 border-red-400 text-red-600 bg-white dark:border-red-500 dark:text-red-400 dark:bg-gray-900 hover:bg-red-50 dark:hover:bg-red-900 transition-all duration-300 ease-out shadow-sm"
+              onClick={handleSignOut}
+            >
+              {" "}
+              Sign Out{" "}
+            </Button>
           </div>
         </div>
-
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="md:col-span-2">
@@ -285,11 +303,13 @@ export default function ProfilePage() {
               </TabsList>
 
               <TabsContent value="profile">
-                <Card className="border border-gray-200 dark:border-gray-700 
+                <Card
+                  className="border border-gray-200 dark:border-gray-700 
                 rounded-xl 
                 bg-gradient-to-br from-green-50 via-green-10 to-white 
                 dark:from-gray-900 dark:via-indigo-900 dark:to-gray-800
-                shadow-md hover:shadow-lg transition-all duration-300 ease-out py-5 ml-4">
+                shadow-md hover:shadow-lg transition-all duration-300 ease-out py-5 ml-4"
+                >
                   <CardHeader className="flex flex-row justify-between items-center">
                     <div>
                       <CardTitle className="text-xl font-semibold text-gray-900 dark:text-white">
@@ -390,126 +410,135 @@ export default function ProfilePage() {
                     )}
                   </CardContent>
                 </Card>
-
               </TabsContent>
 
               <TabsContent value="credits">
                 <Card>
-                  <CardHeader>
-                    <CardTitle>Credit Management</CardTitle>
-                    <CardDescription>View and purchase credits</CardDescription>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base">
+                      Credit Management
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      View and purchase credits
+                    </CardDescription>
                   </CardHeader>
+
                   <CardContent>
-                    <div className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
-                          <p className="text-sm font-medium text-muted-foreground">
+                          <p className="text-xs font-medium text-muted-foreground">
                             Current Balance
                           </p>
-                          <p className="text-3xl font-bold">
+
+                          <p className="text-xl font-bold">
                             {(() => {
-                              console.log(
-                                "Rendering credits value:",
-                                user.credits,
-                                "Type:",
-                                typeof user.credits
-                              );
                               const creditsValue =
                                 typeof user.credits === "number"
                                   ? user.credits
                                   : user.credits
                                     ? parseInt(String(user.credits))
                                     : 0;
+
                               return `${creditsValue} credits`;
                             })()}
                           </p>
                         </div>
-                        <div>
-                          <p className="text-sm font-medium text-muted-foreground">
+
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium text-muted-foreground">
                             Credit Usage
                           </p>
-                          <div className="flex items-center gap-2">
-                            <div className="w-4 h-4 bg-blue-500 rounded-full"></div>
+
+                          <div className="flex items-center gap-2 text-xs">
+                            <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
                             <span>Case Law Search: 1 credit</span>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <div className="w-4 h-4 bg-green-500 rounded-full"></div>
+
+                          <div className="flex items-center gap-2 text-xs">
+                            <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                             <span>Document View: 2 credits</span>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <div className="w-4 h-4 bg-amber-500 rounded-full"></div>
+
+                          <div className="flex items-center gap-2 text-xs">
+                            <div className="w-3 h-3 bg-amber-500 rounded-full"></div>
                             <span>Document Download: 5 credits</span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <Button
-                          variant="outline"
-                          className="h-auto py-4 flex flex-col hover:border-blue-500 transition-colors"
+                      <div className="grid grid-cols-3 gap-3 mt-2">
+                        {/* 50 Credits */}
+                        <button
                           onClick={() => handleCreditPurchase(50, 499)}
                           disabled={isPaymentLoading}
+                          className="flex flex-col items-center justify-center border rounded-md p-3 shadow-sm hover:border-blue-500 transition bg-white"
                         >
                           {isPaymentLoading ? (
-                            <Loader2 className="h-6 w-6 animate-spin" />
+                            <Loader2 className="h-4 w-4 animate-spin" />
                           ) : (
                             <>
-                              <span className="text-2xl font-bold">50</span>
-                              <span className="text-sm text-muted-foreground">
+                              <span className="text-base font-semibold">
+                                50
+                              </span>
+                              <span className="text-[11px] text-gray-500">
                                 credits
                               </span>
-                              <span className="mt-2 font-medium flex items-center">
-                                <IndianRupee className="h-4 w-4" />
-                                499
+                              <span className="flex items-center gap-1 text-sm font-medium mt-1">
+                                <IndianRupee className="h-3 w-3" /> 499
                               </span>
                             </>
                           )}
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="h-auto py-4 flex flex-col border-2 border-blue-500 hover:border-blue-600 transition-colors"
+                        </button>
+
+                        {/* 100 Credits */}
+                        <button
                           onClick={() => handleCreditPurchase(100, 899)}
                           disabled={isPaymentLoading}
+                          className="flex flex-col items-center justify-center border border-blue-500 rounded-md p-3 shadow-sm hover:border-blue-600 transition bg-white"
                         >
                           {isPaymentLoading ? (
-                            <Loader2 className="h-6 w-6 animate-spin" />
+                            <Loader2 className="h-4 w-4 animate-spin" />
                           ) : (
                             <>
-                              <span className="text-2xl font-bold">100</span>
-                              <span className="text-sm text-muted-foreground">
+                              <span className="text-base font-semibold">
+                                100
+                              </span>
+                              <span className="text-[11px] text-gray-500">
                                 credits
                               </span>
-                              <span className="mt-2 font-medium flex items-center">
-                                <IndianRupee className="h-4 w-4" />
-                                899
+                              <span className="flex items-center gap-1 text-sm font-medium mt-1">
+                                <IndianRupee className="h-3 w-3" /> 899
                               </span>
-                              <span className="text-xs text-blue-500 mt-1">
+                              <span className="text-[10px] text-blue-500 font-medium">
                                 Best Value
                               </span>
                             </>
                           )}
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="h-auto py-4 flex flex-col hover:border-blue-500 transition-colors"
+                        </button>
+
+                        {/* 200 Credits */}
+                        <button
                           onClick={() => handleCreditPurchase(200, 1699)}
                           disabled={isPaymentLoading}
+                          className="flex flex-col items-center justify-center border rounded-md p-3 shadow-sm hover:border-blue-500 transition bg-white"
                         >
                           {isPaymentLoading ? (
-                            <Loader2 className="h-6 w-6 animate-spin" />
+                            <Loader2 className="h-4 w-4 animate-spin" />
                           ) : (
                             <>
-                              <span className="text-2xl font-bold">200</span>
-                              <span className="text-sm text-muted-foreground">
+                              <span className="text-base font-semibold">
+                                200
+                              </span>
+                              <span className="text-[11px] text-gray-500">
                                 credits
                               </span>
-                              <span className="mt-2 font-medium flex items-center">
-                                <IndianRupee className="h-4 w-4" />
-                                1699
+                              <span className="flex items-center gap-1 text-sm font-medium mt-1">
+                                <IndianRupee className="h-3 w-3" /> 1699
                               </span>
                             </>
                           )}
-                        </Button>
+                        </button>
                       </div>
                     </div>
                   </CardContent>
@@ -533,8 +562,9 @@ export default function ProfilePage() {
                         disabled={transactionsLoading}
                       >
                         <RefreshCw
-                          className={`h-4 w-4 mr-2 ${transactionsLoading ? "animate-spin" : ""
-                            }`}
+                          className={`h-4 w-4 mr-2 ${
+                            transactionsLoading ? "animate-spin" : ""
+                          }`}
                         />
                         Refresh
                       </Button>
@@ -594,11 +624,11 @@ export default function ProfilePage() {
                                   </div>
                                   <p className="text-xs text-muted-foreground">
                                     {new Date(
-                                      transaction.timestamp
+                                      transaction.timestamp,
                                     ).toLocaleDateString()}{" "}
                                     at{" "}
                                     {new Date(
-                                      transaction.timestamp
+                                      transaction.timestamp,
                                     ).toLocaleTimeString([], {
                                       hour: "2-digit",
                                       minute: "2-digit",
@@ -639,36 +669,43 @@ export default function ProfilePage() {
 
           <div>
             <CreditDisplay />
-            <Card className="mt-6">
-              <CardHeader>
-                <CardTitle className="text-lg">Account Settings</CardTitle>
+            <Card className="mt-4">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Account Settings</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+
+              <CardContent className="space-y-2">
                 <Button
                   variant="outline"
-                  className="w-full justify-start"
+                  size="sm"
+                  className="w-full justify-start h-9"
                   onClick={() => setIsEditProfileOpen(true)}
                 >
                   <Settings className="mr-2 h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                   Edit Profile
                 </Button>
-               <Button
-  variant="outline"
-  className="w-full justify-start"
-  onClick={() => setOpenBilling(true)}
->
-  <CreditCard className="mr-2 h-4 w-4 text-green-600 dark:text-green-400" />
-  Payment Methods
-</Button>
 
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full justify-start h-9"
+                  onClick={() => setOpenBilling(true)}
+                >
+                  <CreditCard className="mr-2 h-4 w-4 text-green-600 dark:text-green-400" />
+                  Payment Methods
+                </Button>
 
-                <Button variant="outline" className="w-full justify-start ml text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors" onClick={handleSignOut} >
-                  <LogOut className="ml-2 h-5 w-5 text-red-600" />
-                  <h5 className="ml-3 font-medium">Sign Out</h5>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full justify-start h-9 text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors"
+                  onClick={handleSignOut}
+                >
+                  <LogOut className="mr-2 h-4 w-4 text-red-600" />
+                  <span className="font-medium">Sign Out</span>
                 </Button>
               </CardContent>
             </Card>
-
           </div>
         </div>
       </div>
@@ -686,84 +723,77 @@ export default function ProfilePage() {
         onOpenChange={setIsEditProfileOpen}
       />
 
-{openBilling && (
-  <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center z-50 px-4">
+      {openBilling && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center z-50 px-4">
+          <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden">
+            {/* Close */}
+            <button
+              onClick={() => setOpenBilling(false)}
+              className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 text-lg"
+            >
+              ✕
+            </button>
 
-    <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-indigo-600 to-blue-600 p-8 text-white">
+              <h2 className="text-2xl font-bold tracking-wide">
+                E-Library Premium
+              </h2>
+              <p className="text-sm opacity-90 mt-1">
+                Unlock full legal research power
+              </p>
+            </div>
 
-      {/* Close */}
-      <button
-        onClick={() => setOpenBilling(false)}
-        className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 text-lg"
-      >
-        ✕
-      </button>
+            {/* Body */}
+            <div className="p-8">
+              {/* Pricing */}
+              <div className="text-center mb-6">
+                <span className="inline-block bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                  MOST POPULAR
+                </span>
 
-      {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-600 to-blue-600 p-8 text-white">
-        <h2 className="text-2xl font-bold tracking-wide">
-          E-Library Premium
-        </h2>
-        <p className="text-sm opacity-90 mt-1">
-          Unlock full legal research power
-        </p>
-      </div>
+                <div className="flex items-end justify-center gap-2">
+                  <span className="text-4xl font-bold text-gray-900">₹499</span>
+                  <span className="text-gray-500 mb-1">/ month</span>
+                </div>
+              </div>
 
-      {/* Body */}
-      <div className="p-8">
+              {/* Features */}
+              <div className="space-y-3 mb-8">
+                <div className="flex items-center gap-3 text-sm text-gray-600">
+                  <span className="text-green-500">✔</span>
+                  Unlimited Case Law Access
+                </div>
+                <div className="flex items-center gap-3 text-sm text-gray-600">
+                  <span className="text-green-500">✔</span>
+                  Advanced AI Search
+                </div>
+                <div className="flex items-center gap-3 text-sm text-gray-600">
+                  <span className="text-green-500">✔</span>
+                  Download & Print Documents
+                </div>
+                <div className="flex items-center gap-3 text-sm text-gray-600">
+                  <span className="text-green-500">✔</span>
+                  Priority Support
+                </div>
+              </div>
 
-        {/* Pricing */}
-        <div className="text-center mb-6">
-          <span className="inline-block bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full mb-3">
-            MOST POPULAR
-          </span>
+              {/* CTA */}
+              <button
+                onClick={handlePayment}
+                className="w-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white py-3 rounded-xl font-semibold shadow-md hover:shadow-lg hover:scale-[1.02] transition-all duration-200"
+              >
+                Pay Securely with Razorpay
+              </button>
 
-          <div className="flex items-end justify-center gap-2">
-            <span className="text-4xl font-bold text-gray-900">₹499</span>
-            <span className="text-gray-500 mb-1">/ month</span>
+              {/* Security Info */}
+              <div className="mt-5 text-center text-xs text-gray-400">
+                🔒 256-bit encrypted secure payment powered by Razorpay
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* Features */}
-        <div className="space-y-3 mb-8">
-          <div className="flex items-center gap-3 text-sm text-gray-600">
-            <span className="text-green-500">✔</span>
-            Unlimited Case Law Access
-          </div>
-          <div className="flex items-center gap-3 text-sm text-gray-600">
-            <span className="text-green-500">✔</span>
-            Advanced AI Search
-          </div>
-          <div className="flex items-center gap-3 text-sm text-gray-600">
-            <span className="text-green-500">✔</span>
-            Download & Print Documents
-          </div>
-          <div className="flex items-center gap-3 text-sm text-gray-600">
-            <span className="text-green-500">✔</span>
-            Priority Support
-          </div>
-        </div>
-
-        {/* CTA */}
-        <button
-          onClick={handlePayment}
-          className="w-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white py-3 rounded-xl font-semibold shadow-md hover:shadow-lg hover:scale-[1.02] transition-all duration-200"
-        >
-          Pay Securely with Razorpay
-        </button>
-
-        {/* Security Info */}
-        <div className="mt-5 text-center text-xs text-gray-400">
-          🔒 256-bit encrypted secure payment powered by Razorpay
-        </div>
-
-      </div>
-    </div>
-  </div>
-)}
-
-
+      )}
     </div>
   );
 }
-

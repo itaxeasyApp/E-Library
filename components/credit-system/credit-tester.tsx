@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { useAuthContext } from "@/components/auth-provider"
+// import { useAuthContext } from "@/components/auth-provider"
+import { useAuth } from "@/components/auth-provider";
 import { useCreditService } from "@/services/credit-service"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -22,7 +23,7 @@ import {
 } from "lucide-react"
 
 export function CreditTester() {
-  const { user, isAuthenticated } = useAuthContext()
+  const { user, isAuthenticated } = useAuth()
   const {
     hasEnoughCredits,
     spendCredits,

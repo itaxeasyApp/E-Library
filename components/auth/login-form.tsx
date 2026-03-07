@@ -21,6 +21,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>
 
 export function LoginForm() {
+
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
@@ -35,42 +36,53 @@ export function LoginForm() {
 
   async function onSubmit(data: FormValues) {
     try {
+
       setIsLoading(true)
 
       const response = await fetch("/api/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
         body: JSON.stringify(data),
       })
 
       const result = await response.json()
-      //const result = await response.json()
 
-     console.log("FULL LOGIN RESPONSE 👉", result)
-     console.log("USER 👉", result.user)
-     console.log("ROLE 👉", result.user?.role)
-
+      console.log("FULL LOGIN RESPONSE 👉", result)
+      console.log("USER 👉", result.user)
+      console.log("ROLE 👉", result.user?.role)
 
       if (!response.ok) {
         throw new Error(result.error || "Login failed")
+      }
+
+      // ✅ TOKEN STORE HERE
+      if (result.token) {
+        sessionStorage.setItem("token", result.token)
       }
 
       toast({
         title: "Success",
         description: "You have been logged in",
       })
+
+      // ✅ ROLE BASED REDIRECT
       if (result.user?.role === "admin") {
-        router.push("/admin")
+        router.replace("/admin")
       } else {
-        router.push("/home")
+        router.replace("/home")
       }
-    //  router.refresh()
+
     } catch (error: any) {
+
       toast({
         title: "Error",
         description: error.message || "Something went wrong",
         variant: "destructive",
       })
+
     } finally {
       setIsLoading(false)
     }
@@ -78,13 +90,19 @@ export function LoginForm() {
 
   return (
     <Card className="w-full max-w-md">
+
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl font-bold">Login</CardTitle>
-        <CardDescription>Enter your email and password to access your account</CardDescription>
+        <CardDescription>
+          Enter your email and password to access your account
+        </CardDescription>
       </CardHeader>
+
       <CardContent>
+
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+
             <FormField
               control={form.control}
               name="email"
@@ -92,12 +110,16 @@ export function LoginForm() {
                 <FormItem>
                   <FormLabel>Email</FormLabel>
                   <FormControl>
-                    <Input placeholder="your.email@example.com" {...field} />
+                    <Input
+                      placeholder="your.email@example.com"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
               name="password"
@@ -105,13 +127,22 @@ export function LoginForm() {
                 <FormItem>
                   <FormLabel>Password</FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="••••••••" {...field} />
+                    <Input
+                      type="password"
+                      placeholder="••••••••"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isLoading}>
+
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={isLoading}
+            >
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -124,17 +155,26 @@ export function LoginForm() {
                 </>
               )}
             </Button>
+
           </form>
         </Form>
+
       </CardContent>
+
       <CardFooter className="flex flex-col space-y-4">
+
         <div className="text-sm text-center text-muted-foreground">
           Don't have an account?{" "}
-          <Link href="/register" className="text-primary hover:underline">
+          <Link
+            href="/register"
+            className="text-primary hover:underline"
+          >
             Register
           </Link>
         </div>
+
       </CardFooter>
+
     </Card>
   )
 }

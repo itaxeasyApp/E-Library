@@ -18,6 +18,7 @@
 // import { jwtDecode } from "jwt-decode";
 // import type { JwtPayload } from "jsonwebtoken";
 
+
 // // Lazy load the Chatbot component
 // const Chatbot = lazy(() => import("@/components/chatbot/index"));
 
@@ -236,23 +237,34 @@
 //   );
 // }
 
-"use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+/////////////////////////////////////////////////////////////////////////////////////
 
-export default function RootPage() {
-  const router = useRouter();
+// "use client";
 
-  useEffect(() => {
-    const token = sessionStorage.getItem("token");
+// import { useEffect } from "react";
+// import { useRouter } from "next/navigation";
 
-    if (token) {
-      router.replace("/home");        // Login ho gaya → Home
-    } else {
-      router.replace("/dashboard");   // Bina login → Dashboard
-    }
-  }, [router]);
+// export default function RootPage() {
+//   const router = useRouter();
 
-  return null;
+//   useEffect(() => {
+//     const token = sessionStorage.getItem("token");
+
+//     if (token) {
+//       router.replace("/home");        // Login ho gaya → Home
+//     } else {
+//       router.replace("/dashboard");   // Bina login → Dashboard
+//     }
+//   }, [router]);
+
+//   return null;
+// }
+
+
+
+import HomePage from "./home/page";
+
+export default function Page() {
+  return <HomePage />
 }

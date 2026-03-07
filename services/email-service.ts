@@ -1,54 +1,34 @@
-import nodemailer, { SendMailOptions, Transporter } from 'nodemailer'
+
+import nodemailer, { SendMailOptions, Transporter } from "nodemailer"
 
 export default class EmailService {
   static transporter: Transporter | null = null
 
-  static wrapedSendMail(mailOptions: SendMailOptions): Promise<{
-    success: boolean
-    error?: Error
-    result?: any
-  }> {
-    return new Promise((resolve, reject) => {
-      EmailService.transporter?.sendMail(mailOptions, (error, result) => {
-        if (error) {
-          console.error(`Email sending error: ${error}`)
-          reject({ success: false, error })
-        } else {
-          resolve({ success: true, result })
-        }
-      })
-    })
-  }
-
   static async initialize() {
-    if (EmailService.transporter != null) return
+    if (EmailService.transporter) return
 
     const user = process.env.NODEMAILER_SMTP_EMAIL
     const pass = process.env.NODEMAILER_SMTP_PASS
     const host = process.env.NODEMAILER_SMTP_HOST
-    const port = Number(process.env.NODEMAILER_SMTP_PORT) || 465
+    const port = Number(process.env.NODEMAILER_SMTP_PORT)
 
-    if (!user || !pass || !host) {
-      throw new Error('Missing SMTP credentials in environment variables')
+    if (!user || !pass || !host || !port) {
+      throw new Error("Missing SMTP credentials in environment variables")
     }
 
     const transporter = nodemailer.createTransport({
-      host: host,
-      port: port,
-      secure: true,
+      host,
+      port,
+      secure: port === 465, // 🔥 FIXED
       auth: {
         user,
         pass,
       },
     })
 
-    try {
-      await transporter.verify()
-      console.log('✅ SMTP transporter verified')
-    } catch (err) {
-      console.error('❌ SMTP transporter verification failed:', err)
-      throw err
-    }
+    await transporter.verify() // will throw real error
+
+    console.log("✅ SMTP transporter verified")
 
     EmailService.transporter = transporter
   }
@@ -72,35 +52,39 @@ export default class EmailService {
       await EmailService.initialize()
 
       const emailContent = `
-        A new contact form submission:
+A new contact form submission:
 
-        Name: ${name}
-        Email: ${email}
-        Phone: ${phone || 'Not provided'}
-        Category: ${category || 'Not selected'}
-        Subject: ${subject}
+Name: ${name}
+Email: ${email}
+Phone: ${phone || "Not provided"}
+Category: ${category || "Not selected"}
+Subject: ${subject}
 
-        Message:
-        ${message}
+Message:
+${message}
       `
 
       const mailOptions: SendMailOptions = {
-        from: `"${name}" <${process.env.NODEMAILER_SMTP_EMAIL}>`, // use SMTP email but show user's name
-        to: 'info@itaxeasy.com', // support email
+        from: `"iTax Easy Website" <${process.env.NODEMAILER_SMTP_EMAIL}>`, // 🔥 FIXED
+        to: "itaxeasy19@gmail.com",
         subject: `Contact Form: ${subject}`,
         text: emailContent,
-        
-        replyTo: email, // allows support to reply directly to user's email
+        replyTo: email,
       }
 
-      const { success, error } = await EmailService.wrapedSendMail(mailOptions)
+      const result = await EmailService.transporter!.sendMail(mailOptions)
 
-      if (!success) throw error
-
-      return { success: true, message: 'Email sent to support@itaxeasy.com' }
-    } catch (e) {
-      console.error('Email sending failed:', e)
-      return { success: false, message: 'Could not send email' }
+      return {
+        success: true,
+        message: "Email sent successfully",
+        result,
+      }
+    } catch (error: any) {
+      console.error("🔥 REAL EMAIL ERROR:", error) // 🔥 WILL SHOW REAL ERROR
+      return {
+        success: false,
+        message: error?.message || "Email sending failed",
+      }
     }
   }
 }

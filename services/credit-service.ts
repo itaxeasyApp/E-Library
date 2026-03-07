@@ -1,7 +1,6 @@
 "use client"
-
-import { useAuthContext } from "@/components/auth-provider"
 import { useState, useCallback } from "react"
+import { useAuth } from "@/components/auth-provider"
 
 export const CREDIT_COSTS = {
   CASE_LAW_SEARCH: 1,
@@ -21,7 +20,7 @@ export type CreditTransaction = {
 }
 
 export function useCreditService() {
-  const { user, useCredits, addCredits } = useAuthContext()
+  const { user, useCredits, addCredits } = useAuth()
   const [error, setError] = useState<string | null>(null)
   const [isSpending, setIsSpending] = useState(false)
   const [isPurchasing, setIsPurchasing] = useState(false)

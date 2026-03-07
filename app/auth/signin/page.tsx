@@ -111,22 +111,32 @@ export default function AuthPage() {
   });
 
   // --------------------- If user logged in redirect at home page ---------------------
- useEffect(() => {
-  if (!user || !access_token) return;
+//  useEffect(() => {
+//   if (!user || !access_token) return;
 
-  const path = window.location.pathname;
+//   const path = window.location.pathname;
 
-  // 🔥 auth pages list (REAL paths)
-  const authPages = ["/auth", "/auth/signin", "/signin", "/login", "/register"];
+//   // 🔥 auth pages list (REAL paths)
+//   const authPages = ["/auth", "/auth/signin", "/signin", "/login", "/register"];
 
-  if (authPages.includes(path)) {
-    if (user.role === "admin") {
-      router.replace("/admin");
-    } else {
-      router.replace("/");
-    }
+//   if (authPages.includes(path)) {
+//     if (user.role === "admin") {
+//       router.replace("/admin");
+//     } else {
+//       router.replace("/dashboard");
+//     }
+//   }
+// }, [user, access_token]);
+
+  useEffect(() => {
+  if (!user) return;
+
+  if (user.role === "admin") {
+    router.replace("/admin");
+  } else {
+    router.replace("/dashboard");
   }
-}, [user, access_token]);
+}, [user, router]);
 
   // --------------------- Handlers ---------------------
   const handleEmailSignIn = async (data: SignInForm) => {

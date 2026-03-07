@@ -1,12 +1,13 @@
 "use client"
 
 import { CreditTester } from "@/components/credit-system/credit-tester"
-import { useAuthContext } from "@/components/auth-provider"
+// import { useAuthContext } from "@/components/auth-provider"
 import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
+import { useAuth } from "@/components/auth-provider"
 
 export default function TestCreditsPage() {
-  const { isAuthenticated } = useAuthContext()
+  const { isAuthenticated } = useAuth()
   const router = useRouter()
 
   if (!isAuthenticated) {

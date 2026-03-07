@@ -45,7 +45,13 @@ export interface CaseData {
   court: string;
   bench: string;
   date: string;
-  category: "ITAT" | "GST" | "INCOME_TAX" | "HIGH_COURT" | "SUPREME_COURT" | "TRIBUNAL_COURT";
+  category:
+    | "ITAT"
+    | "GST"
+    | "INCOME_TAX"
+    | "HIGH_COURT"
+    | "SUPREME_COURT"
+    | "TRIBUNAL_COURT";
   outcome: "allowed" | "dismissed" | "partly_allowed";
   parties: {
     appellant: string;
@@ -94,7 +100,7 @@ export function CaseLawsDashboard() {
   const [selectedSection, setSelectedSection] = useState<string>("all");
   const [foundText, setFoundText] = useState<string | null>(null);
   const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>(
-    {}
+    {},
   );
   const [overallTotal, setOverallTotal] = useState<number>(0);
   const [statsLoading, setStatsLoading] = useState(true);
@@ -112,7 +118,7 @@ export function CaseLawsDashboard() {
   // Cache implementation
   const cacheRef = useRef<Map<string, CacheEntry>>(new Map());
   const categoryCountCacheRef = useRef<Map<string, CategoryCountCacheEntry>>(
-    new Map()
+    new Map(),
   );
 
   const CACHE_DURATION = 24 * 60 * 60 * 1000; // Increase cache to 24 hours for better performance
@@ -124,7 +130,7 @@ export function CaseLawsDashboard() {
   const generateCacheKey = (
     page: number,
     category: string,
-    year: string
+    year: string,
   ): string => {
     return `${page}-${category}-${year}`;
   };
@@ -141,7 +147,7 @@ export function CaseLawsDashboard() {
 
   // Helper function to check if category count cache entry is valid
   const isCategoryCountCacheValid = (
-    entry: CategoryCountCacheEntry
+    entry: CategoryCountCacheEntry,
   ): boolean => {
     return Date.now() - entry.timestamp < CACHE_DURATION;
   };
@@ -150,14 +156,14 @@ export function CaseLawsDashboard() {
   const getCachedData = (
     page: number,
     category: string,
-    year: string
+    year: string,
   ): CaseData[] | null => {
     const cacheKey = generateCacheKey(page, category, year);
     const cachedEntry = cacheRef.current.get(cacheKey);
 
     if (cachedEntry && isCacheValid(cachedEntry)) {
       console.log(
-        `Cache hit for page ${page}, category ${category}, year ${year}`
+        `Cache hit for page ${page}, category ${category}, year ${year}`,
       );
       return cachedEntry.data;
     }
@@ -172,7 +178,7 @@ export function CaseLawsDashboard() {
 
   // Helper function to get category counts from cache
   const getCachedCategoryCounts = (
-    year: string
+    year: string,
   ): { counts: Record<string, number>; total: number } | null => {
     const cacheKey = generateCategoryCountCacheKey(year);
     const cachedEntry = categoryCountCacheRef.current.get(cacheKey);
@@ -198,7 +204,7 @@ export function CaseLawsDashboard() {
     page: number,
     category: string,
     year: string,
-    data: CaseData[]
+    data: CaseData[],
   ): void => {
     const cacheKey = generateCacheKey(page, category, year);
     const cacheEntry: CacheEntry = {
@@ -207,7 +213,7 @@ export function CaseLawsDashboard() {
     };
     cacheRef.current.set(cacheKey, cacheEntry);
     console.log(
-      `Data cached for page ${page}, category ${category}, year ${year}`
+      `Data cached for page ${page}, category ${category}, year ${year}`,
     );
   };
 
@@ -215,7 +221,7 @@ export function CaseLawsDashboard() {
   const setCachedCategoryCounts = (
     year: string,
     counts: Record<string, number>,
-    total: number
+    total: number,
   ): void => {
     const cacheKey = generateCategoryCountCacheKey(year);
     const cacheEntry: CategoryCountCacheEntry = {
@@ -259,7 +265,7 @@ export function CaseLawsDashboard() {
         return `year:${selectedYear}`; // Just filter by year
       }
     }
-    
+
     if (selectedYear == "all") {
       switch (category) {
         case "ITAT":
@@ -275,7 +281,7 @@ export function CaseLawsDashboard() {
         case "TRIBUNAL_COURT":
           return "(tribunal)";
         default:
-          return "(gst OR income tax OR ITAT)";   
+          return "(gst OR income tax OR ITAT)";
       }
     } else {
       switch (category) {
@@ -300,10 +306,17 @@ export function CaseLawsDashboard() {
   // Helper function to categorize court source
   const categorizeSource = (docsource: string): string => {
     const source = docsource?.toLowerCase() || "";
-    if (source.includes("itat") || source.includes("income tax appellate tribunal")) {
+    if (
+      source.includes("itat") ||
+      source.includes("income tax appellate tribunal")
+    ) {
       return "ITAT";
     }
-    if (source.includes("gst") || source.includes("goods and services tax") || source.includes("cestat")) {
+    if (
+      source.includes("gst") ||
+      source.includes("goods and services tax") ||
+      source.includes("cestat")
+    ) {
       return "GST";
     }
     if (source.includes("income tax") || source.includes("income-tax")) {
@@ -332,20 +345,20 @@ export function CaseLawsDashboard() {
         setStatsLoading(false);
         return;
       }
-      
+
       try {
         // Use the statistics API endpoint
-        const res = await fetch('/api/cases/statistics');
+        const res = await fetch("/api/cases/statistics");
         const data = await res.json();
-        
+
         if (!data.success) {
-          throw new Error('Failed to fetch statistics');
+          throw new Error("Failed to fetch statistics");
         }
-        
+
         const { categoryCounts: counts, total } = data.data;
-        
+
         console.log("Fetched category counts from database:", counts);
-        
+
         // Ensure all expected categories are present
         const categories = [
           "ITAT",
@@ -354,13 +367,13 @@ export function CaseLawsDashboard() {
           "HIGH_COURT",
           "SUPREME_COURT",
         ];
-        
+
         // Ensure all categories have at least 0 as count
         const formattedCounts: Record<string, number> = {};
         for (const cat of categories) {
           formattedCounts[cat] = counts[cat] || 0;
         }
-        
+
         // Cache the results
         setCachedCategoryCounts(selectedYear, formattedCounts, total);
 
@@ -368,23 +381,23 @@ export function CaseLawsDashboard() {
         setOverallTotal(total);
       } catch (error) {
         console.error("Error fetching category counts:", error);
-        
+
         // Set empty counts in case of error
         const emptyCounts: Record<string, number> = {
-          "ITAT": 0,
-          "GST": 0, 
-          "INCOME_TAX": 0,
-          "HIGH_COURT": 0,
-          "SUPREME_COURT": 0
+          ITAT: 0,
+          GST: 0,
+          INCOME_TAX: 0,
+          HIGH_COURT: 0,
+          SUPREME_COURT: 0,
         };
-        
+
         setCategoryCounts(emptyCounts);
         setOverallTotal(0);
-        
+
         toast({
           title: "Error",
           description: "Failed to load case statistics",
-          variant: "destructive"
+          variant: "destructive",
         });
       } finally {
         setStatsLoading(false);
@@ -404,7 +417,7 @@ export function CaseLawsDashboard() {
         const cachedData = getCachedData(
           currentPage,
           selectedCategory,
-          selectedYear
+          selectedYear,
         );
         if (cachedData) {
           setCases(cachedData);
@@ -416,24 +429,26 @@ export function CaseLawsDashboard() {
         // Build query parameters for API call
         const queryParams = new URLSearchParams({
           page: currentPage.toString(),
-          limit: '20',
-          sortBy: 'date',
-          sortOrder: 'desc'
+          limit: "20",
+          sortBy: "date",
+          sortOrder: "desc",
         });
 
         // Add optional parameters
-        if (selectedCategory && selectedCategory !== 'all') {
-          queryParams.append('category', selectedCategory);
+        if (selectedCategory && selectedCategory !== "all") {
+          queryParams.append("category", selectedCategory);
         }
 
-        if (selectedYear && selectedYear !== 'all') {
-          queryParams.append('year', selectedYear);
+        if (selectedYear && selectedYear !== "all") {
+          queryParams.append("year", selectedYear);
         }
-        
+
         // Fetch data from our API endpoint
-        const response = await fetch(`/api/case-laws?${queryParams.toString()}`);
+        const response = await fetch(
+          `/api/case-laws?${queryParams.toString()}`,
+        );
         const data = await response.json();
-        
+
         console.log("Fetched data from API", data);
 
         if (!data.success || !Array.isArray(data.data)) {
@@ -452,7 +467,15 @@ export function CaseLawsDashboard() {
             court: item.docsource ?? "Unknown",
             date: item.publishdate ?? "",
             bench: item.bench ?? "",
-            category: (item.category ? item.category.toString() : categorizeSource(item.docsource ?? "")) as "ITAT" | "GST" | "INCOME_TAX" | "HIGH_COURT" | "SUPREME_COURT" | "TRIBUNAL_COURT",
+            category: (item.category
+              ? item.category.toString()
+              : categorizeSource(item.docsource ?? "")) as
+              | "ITAT"
+              | "GST"
+              | "INCOME_TAX"
+              | "HIGH_COURT"
+              | "SUPREME_COURT"
+              | "TRIBUNAL_COURT",
             outcome: "allowed" as "allowed", // Type assertion for the union type
             parties: {
               appellant: "",
@@ -472,20 +495,19 @@ export function CaseLawsDashboard() {
 
         setCases(mappedCases);
         setFilteredCases(mappedCases);
-        
+
         // Calculate total pages based on total count and limit per page
         const calculatedTotalPages = Math.ceil(data.total / 20);
         setTotalPages(calculatedTotalPages || 1);
-        
+
         // Update lastPageReached flag
         setLastPageReached(currentPage >= calculatedTotalPages);
-        
       } catch (error) {
         console.error("Error fetching data:", error);
         toast({
           title: "Error",
           description: "Failed to fetch case data",
-          variant: "destructive"
+          variant: "destructive",
         });
       } finally {
         setLoading(false);
@@ -497,45 +519,11 @@ export function CaseLawsDashboard() {
 
   // This effect has been replaced with direct handlers in the Select components
   // to ensure immediate UI updates
-  
+
   // Update lastPageReached state whenever currentPage or totalPages changes
   useEffect(() => {
     setLastPageReached(currentPage >= totalPages);
   }, [currentPage, totalPages]);
-  // Add cache management functions for potential future use
-  // const getCacheStats = () => {
-  //   const cacheSize = cacheRef.current.size;
-  //   const validEntries = Array.from(cacheRef.current.values()).filter((entry) =>
-  //     isCacheValid(entry)
-  //   ).length;
-
-  //   return {
-  //     totalEntries: cacheSize,
-  //     validEntries: validEntries,
-  //     expiredEntries: cacheSize - validEntries,
-  //   };
-  // };
-
-  // const clearExpiredCache = () => {
-  //   const keysToDelete: string[] = [];
-
-  //   cacheRef.current.forEach((entry, key) => {
-  //     if (!isCacheValid(entry)) {
-  //       keysToDelete.push(key);
-  //     }
-  //   });
-
-  //   keysToDelete.forEach((key) => {
-  //     cacheRef.current.delete(key);
-  //   });
-
-  //   console.log(`Cleared ${keysToDelete.length} expired cache entries`);
-  // };
-
-  // Navigation with cache awareness
-  // const handlePageChange = (newPage: number) => {
-  //   setCurrentPage(newPage);
-  // };
 
   const handlePreviousPage = () => {
     setCurrentPage((prev) => Math.max(prev - 1, 1));
@@ -546,7 +534,7 @@ export function CaseLawsDashboard() {
       setCurrentPage((prev) => prev + 1);
     }
   };
-  
+
   const handlePageChange = (page: number) => {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
@@ -556,11 +544,12 @@ export function CaseLawsDashboard() {
   // Credit-aware pagination and filter functions
   const handlePageChangeWithCredit = async (page: number) => {
     if (actionLoading) return;
-    
+
     if (!hasEnoughCredits(creditCosts.CASE_LAW_SEARCH)) {
       toast({
         title: "Insufficient Credits",
-        description: "You need 1 credit to switch pages. Please add more credits.",
+        description:
+          "You need 1 credit to switch pages. Please add more credits.",
         variant: "destructive",
       });
       return;
@@ -568,7 +557,10 @@ export function CaseLawsDashboard() {
 
     setActionLoading(true);
     try {
-      const success = await spendCredits(creditCosts.CASE_LAW_SEARCH, "Page navigation");
+      const success = await spendCredits(
+        creditCosts.CASE_LAW_SEARCH,
+        "Page navigation",
+      );
       if (success) {
         setCurrentPage(page);
         toast({
@@ -577,7 +569,7 @@ export function CaseLawsDashboard() {
         });
       }
     } catch (error) {
-      console.error('Error spending credits for page change:', error);
+      console.error("Error spending credits for page change:", error);
       toast({
         title: "Error",
         description: "Failed to process credit deduction",
@@ -588,13 +580,17 @@ export function CaseLawsDashboard() {
     }
   };
 
-  const handleFilterChangeWithCredit = async (filterType: string, value: string) => {
+  const handleFilterChangeWithCredit = async (
+    filterType: string,
+    value: string,
+  ) => {
     if (actionLoading) return;
-    
+
     if (!hasEnoughCredits(creditCosts.CASE_LAW_SEARCH)) {
       toast({
         title: "Insufficient Credits",
-        description: "You need 1 credit to change filters. Please add more credits.",
+        description:
+          "You need 1 credit to change filters. Please add more credits.",
         variant: "destructive",
       });
       return;
@@ -602,50 +598,55 @@ export function CaseLawsDashboard() {
 
     setActionLoading(true);
     try {
-      const success = await spendCredits(creditCosts.CASE_LAW_SEARCH, "Filter change");
+      const success = await spendCredits(
+        creditCosts.CASE_LAW_SEARCH,
+        "Filter change",
+      );
       if (success) {
         // Show loading indicator for the search
         setLoading(true);
-        
+
         // First clear the cache to ensure we get fresh data
         clearCache();
-        
+
         // Reset pagination and current page
         setCurrentPage(1);
         setTotalPages(1); // Reset total pages to ensure UI updates immediately
-        
+
         switch (filterType) {
-          case 'category':
+          case "category":
             setSelectedCategory(value);
             break;
-          case 'court':
+          case "court":
             setSelectedCourt(value);
             break;
-          case 'outcome':
+          case "outcome":
             setSelectedOutcome(value);
             break;
-          case 'year':
+          case "year":
             setSelectedYear(value);
             break;
-          case 'section':
+          case "section":
             setSelectedSection(value);
             break;
         }
-        
+
         // Use setTimeout to ensure state updates are processed before fetching data
         setTimeout(() => {
           // Trigger a search with the new filter to update results
-          const formInput = getFormInputByCategory(filterType === 'category' ? value : selectedCategory);
+          const formInput = getFormInputByCategory(
+            filterType === "category" ? value : selectedCategory,
+          );
           searchCases(formInput);
         }, 10);
-        
+
         toast({
           title: "Credit Deducted",
           description: "1 credit deducted for filter change",
         });
       }
     } catch (error) {
-      console.error('Error spending credits for filter change:', error);
+      console.error("Error spending credits for filter change:", error);
       toast({
         title: "Error",
         description: "Failed to process credit deduction",
@@ -661,24 +662,24 @@ export function CaseLawsDashboard() {
       setFilteredCases(cases);
       return;
     }
-    
+
     let filtered = [...cases];
 
     if (selectedCourt !== "all") {
       filtered = filtered.filter((caseItem) =>
-        caseItem.court.toLowerCase().includes(selectedCourt.toLowerCase())
+        caseItem.court.toLowerCase().includes(selectedCourt.toLowerCase()),
       );
     }
 
     if (selectedOutcome !== "all") {
       filtered = filtered.filter(
-        (caseItem) => caseItem.outcome === selectedOutcome
+        (caseItem) => caseItem.outcome === selectedOutcome,
       );
     }
 
     setFilteredCases(filtered);
   }, [cases, selectedCourt, selectedOutcome]);
-  
+
   // Use memoized filtering function
   useEffect(() => {
     if (cases.length > 0) {
@@ -693,26 +694,29 @@ export function CaseLawsDashboard() {
     try {
       // Build query parameters for API call
       const queryParams = new URLSearchParams({
-        page: '1',
-        limit: '20',
+        page: "1",
+        limit: "20",
         query: query.trim(),
-        sortBy: 'date',
-        sortOrder: 'desc'
+        sortBy: "date",
+        sortOrder: "desc",
       });
-      
+
       // Add tax section filter if selected
-      if (selectedSection !== 'all') {
-        queryParams.append('taxSection', selectedSection);
+      if (selectedSection !== "all") {
+        queryParams.append("taxSection", selectedSection);
         console.log("🔍 Filtering by tax section:", selectedSection);
       }
-      
+
       // Fetch data from our API endpoint
       console.log("🚀 Sending request with params:", queryParams.toString());
       const response = await fetch(`/api/case-laws?${queryParams.toString()}`);
       const data = await response.json();
 
-      if (!data.success || !Array.isArray(data.data) || data.data.length === 0) {
-      
+      if (
+        !data.success ||
+        !Array.isArray(data.data) ||
+        data.data.length === 0
+      ) {
         setLoading(false);
         return;
       }
@@ -721,20 +725,28 @@ export function CaseLawsDashboard() {
       const mappedCases = data.data.map((item: any) => {
         const cleanHeadline = item.headline?.replace(/<[^>]+>/g, "") ?? "";
         const cleanTitle = item.title?.replace(/<[^>]+>/g, "") ?? "";
-        
+
         console.log("API item:", {
           id: item.id,
           tid: item.tid,
-          taxSection: item.taxSection
+          taxSection: item.taxSection,
         });
-        
+
         return {
           id: item.id || item.tid?.toString(),
           title: cleanTitle,
           court: item.docsource ?? "Unknown",
           date: item.publishdate ?? "",
           bench: item.bench ?? "",
-          category: (item.category ? item.category.toString() : categorizeSource(item.docsource ?? "")) as "ITAT" | "GST" | "INCOME_TAX" | "HIGH_COURT" | "SUPREME_COURT" | "TRIBUNAL_COURT",
+          category: (item.category
+            ? item.category.toString()
+            : categorizeSource(item.docsource ?? "")) as
+            | "ITAT"
+            | "GST"
+            | "INCOME_TAX"
+            | "HIGH_COURT"
+            | "SUPREME_COURT"
+            | "TRIBUNAL_COURT",
           outcome: "allowed" as "allowed",
           parties: {
             appellant: "",
@@ -752,32 +764,35 @@ export function CaseLawsDashboard() {
 
       setCases(mappedCases); // Update cases for filtering and UI
       setFilteredCases(mappedCases); // Optional: If filtering manually too
-      
+
       // Reset to first page when performing a search
-      setCurrentPage(1); 
-      
+      setCurrentPage(1);
+
       // Calculate total pages based on total count and limit per page
       const calculatedTotalPages = Math.ceil(data.total / 20);
       setTotalPages(calculatedTotalPages || 1);
-      
+
       // Set lastPageReached flag (useful for disabling the "Next" button)
       // Since we're on page 1, we need to check if 1 >= totalPages
       setLastPageReached(1 >= calculatedTotalPages);
-      
+
       // Show success toast with found count when explicitly searching (not when changing filters)
-      if (query.trim() !== "" && !query.includes("year:") && !query.includes("(")) {
+      if (
+        query.trim() !== "" &&
+        !query.includes("year:") &&
+        !query.includes("(")
+      ) {
         toast({
-          title: "Success", 
-          description: `Found ${data.total} case(s).`
+          title: "Success",
+          description: `Found ${data.total} case(s).`,
         });
       }
-   
     } catch (error) {
       console.error("Search error:", error);
       toast({
         title: "Error",
         description: "Error during search. Please try again.",
-        variant: "destructive"
+        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -839,7 +854,7 @@ export function CaseLawsDashboard() {
     {
       label: "This Month",
       value: cases.filter(
-        (c) => new Date(c.date).getMonth() === new Date().getMonth()
+        (c) => new Date(c.date).getMonth() === new Date().getMonth(),
       ).length,
       icon: Calendar,
       color: "text-orange-600",
@@ -873,18 +888,19 @@ export function CaseLawsDashboard() {
     try {
       // Set loading state for better UX
       setLoading(true);
-      
+
       // Generate a professional filename with date
       const today = new Date();
-      const dateStr = today.toISOString().split('T')[0]; // YYYY-MM-DD format
-      const categoryStr = selectedCategory !== 'all' ? `-${selectedCategory}` : '';
-      const yearStr = selectedYear !== 'all' ? `-${selectedYear}` : '';
+      const dateStr = today.toISOString().split("T")[0]; // YYYY-MM-DD format
+      const categoryStr =
+        selectedCategory !== "all" ? `-${selectedCategory}` : "";
+      const yearStr = selectedYear !== "all" ? `-${selectedYear}` : "";
       const filename = `Legal_Cases${categoryStr}${yearStr}_${dateStr}.pdf`;
-      
+
       // Generate PDF
       const blob = await pdf(<CaseTablePDF cases={filteredCases} />).toBlob();
       const url = URL.createObjectURL(blob);
-      
+
       // Create and trigger download link
       const link = document.createElement("a");
       link.href = url;
@@ -892,22 +908,22 @@ export function CaseLawsDashboard() {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      
+
       // Clean up URL object
       URL.revokeObjectURL(url);
-      
+
       // Show success message
       toast({
         title: "PDF Generated Successfully",
         description: `${filteredCases.length} cases exported to ${filename}`,
-        variant: "default"
+        variant: "default",
       });
     } catch (error) {
       console.error("Error generating PDF:", error);
       toast({
         title: "PDF Generation Failed",
         description: "There was a problem creating your PDF. Please try again.",
-        variant: "destructive"
+        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -915,67 +931,74 @@ export function CaseLawsDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 transition-colors duration-300">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 overflow-x-hidden">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-                Case Law Database
-              </h1>
-              <p className="text-gray-600 dark:text-gray-300 mt-1">
-                Search and analyze legal precedents from multiple courts
-              </p>
-            </div>
-            <Button onClick={() => searchCases(searchQuery)} disabled={loading}>
-              <Search className="h-4 w-4 mr-2" />
-              {loading ? "Searching..." : "Advanced Search"}
-            </Button>
+      <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h1 className="text-xl md:text-2xl font-semibold text-gray-900 dark:text-white">
+              Case Law Database
+            </h1>
+            <p className="text-xs md:text-sm text-gray-600 dark:text-gray-400">
+              Search and analyze legal precedents
+            </p>
           </div>
+
+          <Button
+            size="sm"
+            onClick={() => searchCases(searchQuery)}
+            disabled={loading}
+          >
+            <Search className="h-4 w-4 mr-2" />
+            {loading ? "Searching..." : "Advanced Search"}
+          </Button>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
           {stats.map((stat, index) => (
-            <Card key={index} className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-lg dark:hover:shadow-gray-700/25 transition-all duration-200">
-              <CardContent className="p-6">
-                <div>
-                  <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                    {stat.label}
-                  </p>
-                  <div className="flex items-center justify-between mt-2">
-                    {statsLoading ? (
-                      <>
-                        <Skeleton className="h-8 w-20 bg-gray-200 dark:bg-gray-700" />
-                        <Skeleton className="h-8 w-8 bg-gray-200 dark:bg-gray-700" />
-                      </>
-                    ) : (
-                      <>
-                        <p className={`text-3xl font-bold ${stat.color} dark:brightness-110`}>
-                          {stat.value}
-                        </p>
-                        <stat.icon className={`h-8 w-8 ${stat.color} dark:brightness-110`} />
-                      </>
-                    )}
-                  </div>
+            <Card
+              key={index}
+              className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-sm"
+            >
+              <CardContent className="p-3">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  {stat.label}
+                </p>
+
+                <div className="flex items-center justify-between mt-1">
+                  {statsLoading ? (
+                    <>
+                      <Skeleton className="h-5 w-14" />
+                      <Skeleton className="h-5 w-5" />
+                    </>
+                  ) : (
+                    <>
+                      <p className={`text-lg font-semibold ${stat.color}`}>
+                        {stat.value}
+                      </p>
+                      <stat.icon className={`h-5 w-5 ${stat.color}`} />
+                    </>
+                  )}
                 </div>
               </CardContent>
             </Card>
           ))}
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <Tabs
+          value={activeTab}
+          onValueChange={setActiveTab}
+          className="space-y-6"
+        >
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="search">Search Cases</TabsTrigger>
             <TabsTrigger value="browse">Browse by Category</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="search" className="space-y-6">
-            {/* Search Controls */}
+          <TabsContent value="search" className="space-y-4">
             <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-sm">
               <CardContent className="p-6">
                 <div className="space-y-4">
@@ -1006,7 +1029,9 @@ export function CaseLawsDashboard() {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <Select
                       value={selectedCategory}
-                      onValueChange={(value) => handleFilterChangeWithCredit('category', value)}
+                      onValueChange={(value) =>
+                        handleFilterChangeWithCredit("category", value)
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Category" />
@@ -1026,7 +1051,9 @@ export function CaseLawsDashboard() {
 
                     <Select
                       value={selectedOutcome}
-                      onValueChange={(value) => handleFilterChangeWithCredit('outcome', value)}
+                      onValueChange={(value) =>
+                        handleFilterChangeWithCredit("outcome", value)
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Outcome" />
@@ -1043,47 +1070,99 @@ export function CaseLawsDashboard() {
 
                     <Select
                       value={selectedSection}
-                      onValueChange={(value) => handleFilterChangeWithCredit('section', value)}
+                      onValueChange={(value) =>
+                        handleFilterChangeWithCredit("section", value)
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Section" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">All Sections</SelectItem>
-                        
+
                         {/* GST Act Sections */}
-                        <SelectItem value="SECTION_7_GST">Section 7 (CGST Act): Supply</SelectItem>
-                        <SelectItem value="SECTION_16_GST">Section 16: Input Tax Credit</SelectItem>
-                        <SelectItem value="SECTION_17_GST">Section 17: Apportionment of Credit</SelectItem>
-                        <SelectItem value="SECTION_22_24_GST">Section 22-24: Registration</SelectItem>
-                        <SelectItem value="SECTION_31_GST">Section 31: Tax Invoice</SelectItem>
-                        <SelectItem value="SECTION_35_36_GST">Section 35-36: Accounts & Records</SelectItem>
-                        <SelectItem value="SECTION_37_39_GST">Section 37-39: GST Returns</SelectItem>
-                        <SelectItem value="SECTION_49_GST">Section 49: Payment of Tax</SelectItem>
-                        <SelectItem value="SECTION_54_GST">Section 54: Refunds</SelectItem>
-                        <SelectItem value="SECTION_73_74_GST">Section 73-74: Tax Determination</SelectItem>
-                        <SelectItem value="SECTION_122_GST">Section 122: Penalties</SelectItem>
-                        <SelectItem value="SECTION_129_GST">Section 129: Detention of goods</SelectItem>
-                        <SelectItem value="SECTION_140_GST">Section 140: Transitional Provisions</SelectItem>
-                        
+                        <SelectItem value="SECTION_7_GST">
+                          Section 7 (CGST Act): Supply
+                        </SelectItem>
+                        <SelectItem value="SECTION_16_GST">
+                          Section 16: Input Tax Credit
+                        </SelectItem>
+                        <SelectItem value="SECTION_17_GST">
+                          Section 17: Apportionment of Credit
+                        </SelectItem>
+                        <SelectItem value="SECTION_22_24_GST">
+                          Section 22-24: Registration
+                        </SelectItem>
+                        <SelectItem value="SECTION_31_GST">
+                          Section 31: Tax Invoice
+                        </SelectItem>
+                        <SelectItem value="SECTION_35_36_GST">
+                          Section 35-36: Accounts & Records
+                        </SelectItem>
+                        <SelectItem value="SECTION_37_39_GST">
+                          Section 37-39: GST Returns
+                        </SelectItem>
+                        <SelectItem value="SECTION_49_GST">
+                          Section 49: Payment of Tax
+                        </SelectItem>
+                        <SelectItem value="SECTION_54_GST">
+                          Section 54: Refunds
+                        </SelectItem>
+                        <SelectItem value="SECTION_73_74_GST">
+                          Section 73-74: Tax Determination
+                        </SelectItem>
+                        <SelectItem value="SECTION_122_GST">
+                          Section 122: Penalties
+                        </SelectItem>
+                        <SelectItem value="SECTION_129_GST">
+                          Section 129: Detention of goods
+                        </SelectItem>
+                        <SelectItem value="SECTION_140_GST">
+                          Section 140: Transitional Provisions
+                        </SelectItem>
+
                         {/* Income Tax Act Sections */}
-                        <SelectItem value="SECTION_2_IT">Section 2: Definitions</SelectItem>
-                        <SelectItem value="SECTION_10_IT">Section 10: Exempt Income</SelectItem>
-                        <SelectItem value="SECTION_14_IT">Section 14: Heads of Income</SelectItem>
-                        <SelectItem value="SECTION_15_17_IT">Section 15-17: Salary Income</SelectItem>
-                        <SelectItem value="SECTION_28_44_IT">Section 28-44: Business Profits</SelectItem>
-                        <SelectItem value="SECTION_80C_80U_IT">Section 80C-80U: Deductions</SelectItem>
-                        <SelectItem value="SECTION_139_IT">Section 139: Return Filing</SelectItem>
-                        <SelectItem value="SECTION_143_IT">Section 143: Assessment</SelectItem>
-                        <SelectItem value="SECTION_147_IT">Section 147: Escaped Income</SelectItem>
-                        <SelectItem value="SECTION_194_206_IT">Section 194-206: TDS</SelectItem>
-                        <SelectItem value="SECTION_234_IT">Section 234A/B/C: Interest</SelectItem>
+                        <SelectItem value="SECTION_2_IT">
+                          Section 2: Definitions
+                        </SelectItem>
+                        <SelectItem value="SECTION_10_IT">
+                          Section 10: Exempt Income
+                        </SelectItem>
+                        <SelectItem value="SECTION_14_IT">
+                          Section 14: Heads of Income
+                        </SelectItem>
+                        <SelectItem value="SECTION_15_17_IT">
+                          Section 15-17: Salary Income
+                        </SelectItem>
+                        <SelectItem value="SECTION_28_44_IT">
+                          Section 28-44: Business Profits
+                        </SelectItem>
+                        <SelectItem value="SECTION_80C_80U_IT">
+                          Section 80C-80U: Deductions
+                        </SelectItem>
+                        <SelectItem value="SECTION_139_IT">
+                          Section 139: Return Filing
+                        </SelectItem>
+                        <SelectItem value="SECTION_143_IT">
+                          Section 143: Assessment
+                        </SelectItem>
+                        <SelectItem value="SECTION_147_IT">
+                          Section 147: Escaped Income
+                        </SelectItem>
+                        <SelectItem value="SECTION_194_206_IT">
+                          Section 194-206: TDS
+                        </SelectItem>
+                        <SelectItem value="SECTION_234_IT">
+                          Section 234A/B/C: Interest
+                        </SelectItem>
                       </SelectContent>
                     </Select>
 
                     <Select
                       value={selectedYear}
-                      onValueChange={(value) => handleFilterChangeWithCredit('year', value)}
+                      onValueChange={(value) =>
+                        handleFilterChangeWithCredit("year", value)
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Year" />
@@ -1106,7 +1185,7 @@ export function CaseLawsDashboard() {
                       onClick={() => {
                         // Show loading indicator
                         setLoading(true);
-                        
+
                         // Clear all search filters
                         setSearchQuery("");
                         setSelectedCategory("all");
@@ -1114,13 +1193,13 @@ export function CaseLawsDashboard() {
                         setSelectedOutcome("all");
                         setSelectedYear("all");
                         setSelectedSection("all");
-                        
+
                         // Reset pagination
                         setCurrentPage(1);
-                        
+
                         // Clear cache
                         clearCache();
-                        
+
                         // Reload data with default settings using a delay to ensure state changes are processed
                         setTimeout(() => {
                           searchCases(""); // Empty search to get default results
@@ -1130,8 +1209,8 @@ export function CaseLawsDashboard() {
                       <Filter className="h-4 w-4 mr-2" />
                       Clear
                     </Button>
-                    <Button 
-                      onClick={handleDownloadPDF} 
+                    <Button
+                      onClick={handleDownloadPDF}
                       className="mb-4"
                       disabled={loading || filteredCases.length === 0}
                     >
@@ -1143,7 +1222,6 @@ export function CaseLawsDashboard() {
               </CardContent>
             </Card>
 
-            {/* Search Results */}
             <div className="space-y-4">
               <div className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
                 {selectedCategory === "all" ? (
@@ -1165,7 +1243,10 @@ export function CaseLawsDashboard() {
               {loading ? (
                 <div className="space-y-4">
                   {Array.from({ length: 3 }).map((_, i) => (
-                    <Card key={i} className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+                    <Card
+                      key={i}
+                      className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                    >
                       <CardContent className="p-6">
                         <Skeleton className="h-6 w-3/4 mb-4 bg-gray-200 dark:bg-gray-700" />
                         <div className="flex gap-2 mb-4">
@@ -1210,7 +1291,7 @@ export function CaseLawsDashboard() {
 
                     <tbody>
                       {loading
-                        ? // Show 5 skeleton rows with 8 columns each
+                        ? 
                           Array.from({ length: 5 }).map((_, idx) => (
                             <tr
                               key={`loading-${idx}`}
@@ -1232,11 +1313,13 @@ export function CaseLawsDashboard() {
                               <tr
                                 key={caseItem.id}
                                 className={`hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer border-b border-gray-200 dark:border-gray-600 transition-colors ${
-                                  isExpanded ? "bg-gray-50 dark:bg-gray-700" : "bg-white dark:bg-gray-800"
+                                  isExpanded
+                                    ? "bg-gray-50 dark:bg-gray-700"
+                                    : "bg-white dark:bg-gray-800"
                                 }`}
                                 onClick={() => toggleRow(caseItem.id)}
                               >
-                                {/* Expand/Collapse Button */}
+                             
                                 <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 text-center align-top">
                                   {isExpanded ? (
                                     <ChevronDown className="h-4 w-4 text-gray-500 dark:text-gray-400" />
@@ -1252,7 +1335,7 @@ export function CaseLawsDashboard() {
                                   </div>
                                 </td>
 
-                                {/* Case Title */}
+                           
                                 <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top max-w-xs">
                                   <div
                                     className={`font-bold text-sm text-gray-900 dark:text-white ${
@@ -1269,7 +1352,7 @@ export function CaseLawsDashboard() {
                                   )}
                                 </td>
 
-                                {/* Court */}
+                              
                                 <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top max-w-32">
                                   <div className="flex items-center gap-1">
                                     <MapPin className="h-4 w-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
@@ -1284,7 +1367,7 @@ export function CaseLawsDashboard() {
                                   </div>
                                 </td>
 
-                                {/* Bench */}
+                            
                                 <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top max-w-32">
                                   <div
                                     className={`text-sm text-gray-900 dark:text-white ${
@@ -1296,13 +1379,13 @@ export function CaseLawsDashboard() {
                                   </div>
                                 </td>
 
-                                {/* Date */}
+                             
                                 <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top">
                                   <div className="flex items-center gap-1">
                                     <Calendar className="h-4 w-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
                                     <span className="text-sm whitespace-nowrap text-gray-900 dark:text-white">
                                       {new Date(
-                                        caseItem.date
+                                        caseItem.date,
                                       ).toLocaleDateString()}
                                     </span>
                                   </div>
@@ -1310,7 +1393,7 @@ export function CaseLawsDashboard() {
                                     <div className="mt-2">
                                       <Badge
                                         className={`${getOutcomeColor(
-                                          caseItem.outcome
+                                          caseItem.outcome,
                                         )} dark:brightness-110`}
                                       >
                                         {caseItem.outcome
@@ -1321,12 +1404,12 @@ export function CaseLawsDashboard() {
                                   )}
                                 </td>
 
-                                {/* Tags */}
+                                
                                 <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top max-w-36">
                                   <div className="space-y-1">
                                     <Badge
                                       className={`${getCategoryColor(
-                                        caseItem.category
+                                        caseItem.category,
                                       )} text-xs dark:brightness-110`}
                                     >
                                       {caseItem.category}
@@ -1343,14 +1426,14 @@ export function CaseLawsDashboard() {
                                               >
                                                 {keyword}
                                               </Badge>
-                                            )
+                                            ),
                                           )}
                                         </div>
                                       )}
                                   </div>
                                 </td>
 
-                                {/* Actions */}
+                           
                                 <td className="px-4 py-3 align-top">
                                   <div className="flex flex-col gap-1">
                                     <Button
@@ -1358,22 +1441,33 @@ export function CaseLawsDashboard() {
                                       variant="outline"
                                       className="h-8 px-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                                       onClick={async (e) => {
-                                        e.stopPropagation(); // prevent row toggle
-                                        
-                                        // Check if this case was already viewed in this session
-                                        const viewedCasesKey = 'viewed-cases';
-                                        const viewedCases = JSON.parse(sessionStorage.getItem(viewedCasesKey) || '[]');
+                                        e.stopPropagation(); 
+
+                                      
+                                        const viewedCasesKey = "viewed-cases";
+                                        const viewedCases = JSON.parse(
+                                          sessionStorage.getItem(
+                                            viewedCasesKey,
+                                          ) || "[]",
+                                        );
                                         const caseId = caseItem.caseNumber;
-                                        
+
                                         if (viewedCases.includes(caseId)) {
-                                          // Case already viewed, just navigate without charging
-                                          sessionStorage.setItem(`case-${caseId}-accessed`, 'true');
+                                        
+                                          sessionStorage.setItem(
+                                            `case-${caseId}-accessed`,
+                                            "true",
+                                          );
                                           router.push(`/case-laws/${caseId}`);
                                           return;
                                         }
-                                        
-                                        // Check if user has enough credits
-                                        if (!hasEnoughCredits(creditCosts.DOCUMENT_VIEW)) {
+
+                                       
+                                        if (
+                                          !hasEnoughCredits(
+                                            creditCosts.DOCUMENT_VIEW,
+                                          )
+                                        ) {
                                           toast({
                                             title: "Insufficient Credits",
                                             description: `You need ${creditCosts.DOCUMENT_VIEW} credits to view case details`,
@@ -1383,20 +1477,26 @@ export function CaseLawsDashboard() {
                                           return;
                                         }
 
-                                        // Deduct credits for viewing case details
+                                      
                                         const success = await spendCredits(
                                           creditCosts.DOCUMENT_VIEW,
-                                          `Case Details View: ${caseItem.title}`
+                                          `Case Details View: ${caseItem.title}`,
                                         );
 
                                         if (success) {
-                                          // Mark case as viewed in this session
+                                        
                                           viewedCases.push(caseId);
-                                          sessionStorage.setItem(viewedCasesKey, JSON.stringify(viewedCases));
-                                          
-                                          // Set session flag to indicate credits were already deducted
-                                          sessionStorage.setItem(`case-${caseId}-accessed`, 'true');
-                                          
+                                          sessionStorage.setItem(
+                                            viewedCasesKey,
+                                            JSON.stringify(viewedCases),
+                                          );
+
+                                      
+                                          sessionStorage.setItem(
+                                            `case-${caseId}-accessed`,
+                                            "true",
+                                          );
+
                                           toast({
                                             title: "Credits Deducted",
                                             description: `${creditCosts.DOCUMENT_VIEW} credits deducted for viewing case details`,
@@ -1406,7 +1506,8 @@ export function CaseLawsDashboard() {
                                         } else {
                                           toast({
                                             title: "Error",
-                                            description: "Failed to process credits. Please try again.",
+                                            description:
+                                              "Failed to process credits. Please try again.",
                                             variant: "destructive",
                                           });
                                         }
@@ -1427,7 +1528,7 @@ export function CaseLawsDashboard() {
                                               e.stopPropagation();
                                               window.open(
                                                 caseItem.pdfUrl,
-                                                "_blank"
+                                                "_blank",
                                               );
                                             }}
                                           >
@@ -1458,131 +1559,127 @@ export function CaseLawsDashboard() {
             </div>
           </TabsContent>
 
-         <TabsContent value="browse" className="space-y-6">
-
-  {/* Container width kam kiya */}
-  <div className="max-w-6xl mx-auto">
-
-    {/* Single Row Layout */}
-    <div className="flex justify-between gap-6">
-
-      {statsLoading
-        ? Array.from({ length: 5 }).map((_, idx) => (
-            <Card
-              key={`skeleton-${idx}`}
-              className="w-52 p-4 rounded-xl border border-blue-100 bg-blue-50 animate-pulse"
-            >
-              <div className="h-4 w-1/2 bg-blue-100 rounded mb-3" />
-              <div className="h-6 w-1/3 bg-blue-200 rounded mb-4" />
-              <div className="h-8 w-full bg-blue-100 rounded" />
-            </Card>
-          ))
-        : [
-            "ITAT",
-            "GST",
-            "INCOME_TAX",
-            "HIGH_COURT",
-            "SUPREME_COURT",
-          ].map((category) => (
-            <Card
-              key={category}
-              className="w-52 bg-gradient-to-br from-blue-50 to-white border border-blue-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
-            >
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-                  <Gavel className="h-4 w-4 text-blue-600" />
-                  {category.replace("_", " ")}
-                </CardTitle>
-              </CardHeader>
-
-              <CardContent>
-                <div className="space-y-2">
-
-                  <p className="text-2xl font-bold text-blue-600">
-                    {categoryCounts[category] ?? 0}
-                  </p>
-
-                  <p className="text-xs text-gray-500">
-                    Available Cases
-                  </p>
-
-                  <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm"
-                    disabled={actionLoading}
-                    onClick={async () => {
-                      if (actionLoading) return;
-
-                      if (!hasEnoughCredits(creditCosts.CASE_LAW_SEARCH)) {
-                        toast({
-                          title: "Insufficient Credits",
-                          description: "You need 1 credit to browse cases.",
-                          variant: "destructive",
-                        });
-                        return;
-                      }
-
-                      setActionLoading(true);
-                      try {
-                        const success = await spendCredits(
-                          creditCosts.CASE_LAW_SEARCH,
-                          "Browse category"
-                        );
-
-                        if (success) {
-                          setSelectedCategory(category);
-                          setActiveTab("search");
-                          setSearchQuery("");
-                          setCurrentPage(1);
-
-                          const formInput =
-                            getFormInputByCategory(category);
-
-                          searchCases(formInput);
-
-                          toast({
-                            title: "Credit Deducted",
-                            description:
-                              "1 credit deducted for browsing cases",
-                          });
-                        }
-                      } finally {
-                        setActionLoading(false);
-                      }
-                    }}
-                  >
-                    {actionLoading ? "Loading..." : "Browse"}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-    </div>
-  </div>
-
-</TabsContent>
 
 
-          <TabsContent value="analytics" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Case Distribution by Category</CardTitle>
+          <TabsContent value="browse" className="space-y-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+              {statsLoading
+                ? Array.from({ length: 5 }).map((_, idx) => (
+                    <Card
+                      key={`skeleton-${idx}`}
+                      className="border border-gray-200 dark:border-gray-700 rounded-md shadow-sm"
+                    >
+                      <CardContent className="p-3 space-y-2">
+                        <Skeleton className="h-4 w-2/3" />
+                        <Skeleton className="h-5 w-1/3" />
+                        <Skeleton className="h-8 w-full" />
+                      </CardContent>
+                    </Card>
+                  ))
+                : [
+                    "ITAT",
+                    "GST",
+                    "INCOME_TAX",
+                    "HIGH_COURT",
+                    "SUPREME_COURT",
+                  ].map((category) => (
+                    <Card
+                      key={category}
+                      className="border border-gray-200 dark:border-gray-700 rounded-md shadow-sm"
+                    >
+                      <CardContent className="p-3 text-center space-y-2">
+                        <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                          {category.replace("_", " ")}
+                        </p>
+
+                        <p className="text-lg font-semibold text-blue-600">
+                          {categoryCounts[category] ?? 0}
+                        </p>
+
+                        <p className="text-[11px] text-gray-500">Cases</p>
+
+                        <Button
+                          size="sm"
+                          className="w-full h-8 text-xs"
+                          disabled={actionLoading}
+                          onClick={async () => {
+                            if (actionLoading) return;
+
+                            if (
+                              !hasEnoughCredits(creditCosts.CASE_LAW_SEARCH)
+                            ) {
+                              toast({
+                                title: "Insufficient Credits",
+                                description:
+                                  "You need 1 credit to browse cases.",
+                                variant: "destructive",
+                              });
+                              return;
+                            }
+
+                            setActionLoading(true);
+                            try {
+                              const success = await spendCredits(
+                                creditCosts.CASE_LAW_SEARCH,
+                                "Browse category",
+                              );
+
+                              if (success) {
+                                setSelectedCategory(category);
+                                setActiveTab("search");
+                                setSearchQuery("");
+                                setCurrentPage(1);
+
+                                const formInput =
+                                  getFormInputByCategory(category);
+
+                                searchCases(formInput);
+
+                                toast({
+                                  title: "Credit Deducted",
+                                  description: "1 credit deducted",
+                                });
+                              }
+                            } finally {
+                              setActionLoading(false);
+                            }
+                          }}
+                        >
+                          {actionLoading ? "Loading..." : "Browse"}
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="analytics" className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {/* ========================= */}
+              {/* Case Distribution */}
+              {/* ========================= */}
+              <Card className="border border-gray-200 dark:border-gray-700 rounded-md shadow-sm">
+                <CardHeader className="p-4 pb-2">
+                  <CardTitle className="text-sm font-semibold">
+                    Case Distribution by Category
+                  </CardTitle>
                 </CardHeader>
-                <CardContent>
+
+                <CardContent className="p-4 pt-2">
                   {statsLoading ? (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       {Array.from({ length: 5 }).map((_, idx) => (
-                        <div key={idx} className="space-y-2">
+                        <div key={idx} className="space-y-1">
                           <div className="flex justify-between">
-                            <div className="w-24 h-4 bg-gray-200 rounded" />
-                            <div className="w-16 h-4 bg-gray-200 rounded" />
+                            <Skeleton className="h-3 w-20" />
+                            <Skeleton className="h-3 w-12" />
                           </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2" />
+                          <Skeleton className="h-2 w-full rounded" />
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       {[
                         "ITAT",
                         "GST",
@@ -1597,19 +1694,20 @@ export function CaseLawsDashboard() {
                             : 0;
 
                         return (
-                          <div key={category} className="space-y-2">
-                            <div className="flex justify-between">
-                              <span className="text-sm font-medium">
+                          <div key={category} className="space-y-1">
+                            <div className="flex justify-between text-xs">
+                              <span className="font-medium text-gray-700 dark:text-gray-300">
                                 {category.replace("_", " ")}
                               </span>
-                              <span className="text-sm text-gray-600">
+                              <span className="text-gray-500">
                                 {count.toLocaleString()} (
                                 {percentage.toFixed(1)}%)
                               </span>
                             </div>
-                            <div className="w-full bg-gray-200 rounded-full h-2">
+
+                            <div className="w-full bg-gray-200 dark:bg-gray-700 h-1.5 rounded">
                               <div
-                                className="bg-blue-600 h-2 rounded-full"
+                                className="bg-blue-600 h-1.5 rounded"
                                 style={{ width: `${percentage}%` }}
                               />
                             </div>
@@ -1621,57 +1719,66 @@ export function CaseLawsDashboard() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Outcome Analysis</CardTitle>
+              {/* ========================= */}
+              {/* Outcome Analysis */}
+              {/* ========================= */}
+              <Card className="border border-gray-200 dark:border-gray-700 rounded-md shadow-sm">
+                <CardHeader className="p-4 pb-2">
+                  <CardTitle className="text-sm font-semibold">
+                    Outcome Analysis
+                  </CardTitle>
                 </CardHeader>
-                <CardContent>
+
+                <CardContent className="p-4 pt-2">
                   {statsLoading ? (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       {Array.from({ length: 3 }).map((_, idx) => (
-                        <div key={idx} className="space-y-2">
+                        <div key={idx} className="space-y-1">
                           <div className="flex justify-between">
-                            <div className="w-24 h-4 bg-gray-200 rounded" />
-                            <div className="w-16 h-4 bg-gray-200 rounded" />
+                            <Skeleton className="h-3 w-20" />
+                            <Skeleton className="h-3 w-12" />
                           </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2" />
+                          <Skeleton className="h-2 w-full rounded" />
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       {["allowed", "dismissed", "partly_allowed"].map(
                         (outcome) => {
                           const count = cases.filter(
-                            (c) => c.outcome === outcome
+                            (c) => c.outcome === outcome,
                           ).length;
-                          const percentage = (count / cases.length) * 100;
+
+                          const percentage =
+                            cases.length > 0 ? (count / cases.length) * 100 : 0;
 
                           return (
-                            <div key={outcome} className="space-y-2">
-                              <div className="flex justify-between">
-                                <span className="text-sm font-medium">
+                            <div key={outcome} className="space-y-1">
+                              <div className="flex justify-between text-xs">
+                                <span className="font-medium text-gray-700 dark:text-gray-300">
                                   {outcome.replace("_", " ").toUpperCase()}
                                 </span>
-                                <span className="text-sm text-gray-600">
+                                <span className="text-gray-500">
                                   {count} ({percentage.toFixed(1)}%)
                                 </span>
                               </div>
-                              <div className="w-full bg-gray-200 rounded-full h-2">
+
+                              <div className="w-full bg-gray-200 dark:bg-gray-700 h-1.5 rounded">
                                 <div
-                                  className={`h-2 rounded-full ${
+                                  className={`h-1.5 rounded ${
                                     outcome === "allowed"
                                       ? "bg-green-600"
                                       : outcome === "dismissed"
-                                      ? "bg-red-600"
-                                      : "bg-yellow-600"
+                                        ? "bg-red-600"
+                                        : "bg-yellow-600"
                                   }`}
                                   style={{ width: `${percentage}%` }}
                                 />
                               </div>
                             </div>
                           );
-                        }
+                        },
                       )}
                     </div>
                   )}
@@ -1690,13 +1797,15 @@ export function CaseLawsDashboard() {
         <nav className="inline-flex items-center space-x-1">
           {/* Previous Button */}
           <button
-            onClick={() => handlePageChangeWithCredit(Math.max(currentPage - 1, 1))}
+            onClick={() =>
+              handlePageChangeWithCredit(Math.max(currentPage - 1, 1))
+            }
             className="px-3 py-1 border border-gray-300 dark:border-gray-600 rounded disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors"
             disabled={currentPage === 1 || actionLoading}
           >
             {actionLoading ? "Loading..." : "Previous"}
           </button>
-          
+
           {/* First Page */}
           {currentPage > 3 && (
             <>
@@ -1707,14 +1816,16 @@ export function CaseLawsDashboard() {
               >
                 1
               </button>
-              
+
               {/* Ellipsis if needed */}
               {currentPage > 4 && (
-                <span className="px-2 text-gray-500 dark:text-gray-400">...</span>
+                <span className="px-2 text-gray-500 dark:text-gray-400">
+                  ...
+                </span>
               )}
             </>
           )}
-          
+
           {/* Page Numbers */}
           {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
             // Calculate the page numbers to show
@@ -1729,7 +1840,7 @@ export function CaseLawsDashboard() {
               // Otherwise show 2 before and 2 after current
               pageNum = currentPage - 2 + i;
             }
-            
+
             // Only render if the page is valid
             if (pageNum > 0 && pageNum <= totalPages) {
               return (
@@ -1737,8 +1848,8 @@ export function CaseLawsDashboard() {
                   key={pageNum}
                   onClick={() => handlePageChangeWithCredit(pageNum)}
                   className={`px-3 py-1 border rounded transition-colors ${
-                    pageNum === currentPage 
-                      ? "bg-blue-700 dark:bg-blue-600 text-white font-semibold border-blue-700 dark:border-blue-600" 
+                    pageNum === currentPage
+                      ? "bg-blue-700 dark:bg-blue-600 text-white font-semibold border-blue-700 dark:border-blue-600"
                       : "border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
                   } ${actionLoading ? "opacity-50 cursor-not-allowed" : ""}`}
                   disabled={actionLoading}
@@ -1749,12 +1860,14 @@ export function CaseLawsDashboard() {
             }
             return null;
           })}
-          
+
           {/* Ellipsis and Last Page */}
           {currentPage < totalPages - 2 && (
             <>
               {currentPage < totalPages - 3 && (
-                <span className="px-2 text-gray-500 dark:text-gray-400">...</span>
+                <span className="px-2 text-gray-500 dark:text-gray-400">
+                  ...
+                </span>
               )}
               <button
                 onClick={() => handlePageChangeWithCredit(totalPages)}
@@ -1765,10 +1878,12 @@ export function CaseLawsDashboard() {
               </button>
             </>
           )}
-          
+
           {/* Next Button */}
           <button
-            onClick={() => handlePageChangeWithCredit(Math.min(currentPage + 1, totalPages))}
+            onClick={() =>
+              handlePageChangeWithCredit(Math.min(currentPage + 1, totalPages))
+            }
             className={`px-3 py-1 border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors ${
               currentPage >= totalPages ? "opacity-50 cursor-not-allowed" : ""
             }`}

@@ -26,3 +26,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.tse_lib_backup.dump
 e_lib_backup.dump
+
+/lib/generated/prisma

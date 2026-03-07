@@ -56,10 +56,10 @@ import { Inter } from "next/font/google";
 import Script from "next/script";
 
 import { ThemeProvider } from "@/components/theme-provider";
-import { AuthProvider } from "@/components/auth-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { HydrationFix } from "@/components/hydration-fix";
 import AppLayouts from "@/layouts/AppLayouts";
+import { AuthProvider } from "@/components/auth-provider";
 
 import "./globals.css";
 
