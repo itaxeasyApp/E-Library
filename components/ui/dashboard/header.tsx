@@ -14,7 +14,7 @@ export function DashboardHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg">
       <div className="container flex h-16 items-center justify-between px-4">
-        <Link href="/dashboard" className="flex items-center space-x-3">
+        <Link href="/" className="flex items-center space-x-3">
           <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
             <BookOpen className="h-6 w-6 text-white" />
           </div>

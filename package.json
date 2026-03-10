@@ -3,24 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-  "dev": "next dev -p 4500",
-  "cron": "tsx lib/cron-jobs/index.ts",
-
-  "build": "next build",
-  "start": "next start",
-
-  "lint": "next lint",
-
-  "db:generate": "prisma generate",
-  "db:push": "prisma db push",
-  "db:migrate": "prisma migrate dev",
-  "db:deploy": "prisma migrate deploy",
-
-  "db:studio": "prisma studio",
-  "db:seed": "tsx prisma/seed.ts",
-
-  "postinstall": "prisma generate"
-},
+    "dev": "next dev -p 4500",
+    "cron": "tsx lib/cron-jobs/index.ts",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "db:seed": "tsx prisma/seed.ts",
+    "postinstall": "prisma generate"
+  },
   "dependencies": {
     "@auth/core": "^0.34.3",
     "@hookform/resolvers": "^5.1.1",
@@ -53,7 +48,7 @@
     "@radix-ui/react-toggle": "latest",
     "@radix-ui/react-toggle-group": "latest",
     "@radix-ui/react-tooltip": "latest",
-    "@react-pdf/renderer": "^4.3.0",
+    "@react-pdf/renderer": "^4.3.2",
     "@testing-library/dom": "latest",
     "@testing-library/jest-dom": "latest",
     "@testing-library/react": "latest",
@@ -76,6 +71,7 @@
     "fs": "latest",
     "immer": "latest",
     "input-otp": "latest",
+    "jspdf": "^4.2.0",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.454.0",
     "next": "^15.4.5",

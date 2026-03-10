@@ -1,7 +1,5 @@
 
 "use client";
-
-import { lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +14,6 @@ import {
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
 
-const Chatbot = lazy(() => import("@/components/chatbot/index"));
 
 export default function HomePage() {
   const router = useRouter();
@@ -200,10 +197,6 @@ const handleRedirect = (path) => {
         </section>
 
       </main>
-
-      <Suspense fallback={null}>
-        <Chatbot />
-      </Suspense>
     </div>
   );
 }
