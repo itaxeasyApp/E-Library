@@ -28,7 +28,7 @@ export default function DashboardPage() {
           {/* STATS (Compact + Dense) */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              { title: "Case Laws", value: "1,245" },
+              { title: "Case Laws", value: "3,355" },
               { title: "Tax Circulars", value: "320" },
               { title: "Documents", value: "342" },
               { title: "Searches", value: "56" },
