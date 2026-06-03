@@ -1,4 +1,3 @@
-// indiankanoonAPI.ts
 import axios from "axios";
 
 
