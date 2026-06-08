@@ -53,31 +53,23 @@ export default function ProfilePage() {
 
   const [isEditing, setIsEditing] = useState(false);
 
-  // const [formData, setFormData] = useState({
-  //   displayName: user?.displayName || "",
-  //   email: user?.email || "",
-  //   role: user?.role || "",
-  //   lastLoggedin: user?.lastLoggedin || "",
-  // });
+  const [formData, setFormData] = useState({
+    displayName: "",
+    email: "",
+    role: "",
+    lastLoggedin: "",
+  });
 
-const [formData, setFormData] = useState({
-  displayName: "",
-  email: "",
-  role: "",
-  lastLoggedin: "",
-});
-
-useEffect(() => {
-  if (user) {
-    setFormData({
-      displayName: user.displayName || "",
-      email: user.email || "",
-      role: user.role || "",
-      lastLoggedin: user.lastLoggedin || "",
-    });
-  }
-}, [user]);
-
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        displayName: user.displayName || "",
+        email: user.email || "",
+        role: user.role || "",
+        lastLoggedin: user.lastLoggedin || "",
+      });
+    }
+  }, [user]);
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
@@ -234,7 +226,7 @@ useEffect(() => {
   };
 
   return (
-    <div className="container mx-auto py-10 px-4">
+    <div className="mx-auto w-full max-w-7xl px-2 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10 overflow-x-hidden">
       <div className="space-y-8">
         <div className="flex flex-col md:flex-row justify-between items-center gap-6">
           {/* Title + Subtitle */}
@@ -252,7 +244,7 @@ useEffect(() => {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-3">
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
             <Button
               variant="outline"
               className="rounded-lg border border-gray-300 text-gray-700 bg-white 
@@ -287,7 +279,7 @@ useEffect(() => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="md:col-span-2">
             <Tabs defaultValue="profile">
-              <TabsList className="grid grid-cols-3 mb-6">
+              <TabsList className="grid w-full grid-cols-3 mb-6 h-auto gap-1 p-1">
                 <TabsTrigger value="profile">
                   <User className="h-4 w-4 mr-2 text-indigo-600 dark:text-indigo-400" />
                   Profile
@@ -308,7 +300,7 @@ useEffect(() => {
                 rounded-xl 
                 bg-gradient-to-br from-green-50 via-green-10 to-white 
                 dark:from-gray-900 dark:via-indigo-900 dark:to-gray-800
-                shadow-md hover:shadow-lg transition-all duration-300 ease-out py-5 ml-4"
+                shadow-md hover:shadow-lg transition-all duration-300 ease-out py-5 mx-0 sm:mx-0"
                 >
                   <CardHeader className="flex flex-row justify-between items-center">
                     <div>
@@ -548,7 +540,7 @@ useEffect(() => {
               <TabsContent value="history">
                 <Card>
                   <CardHeader>
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
                       <div>
                         <CardTitle>Transaction History</CardTitle>
                         <CardDescription className="mt-2">
@@ -589,10 +581,21 @@ useEffect(() => {
                           <div
                             key={transaction.id}
                             onClick={() => handleTransactionClick(transaction)}
-                            className="border rounded-lg p-4 bg-card hover:bg-accent/50 transition-colors cursor-pointer group"
+                            className="
+border
+rounded-lg
+p-3
+sm:p-4
+bg-card
+hover:bg-accent/50
+transition-colors
+cursor-pointer
+group
+overflow-hidden
+"
                           >
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center space-x-3">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                              <div className="flex items-start sm:items-center space-x-3 min-w-0 flex-1">
                                 <div className="flex items-center justify-center w-10 h-10 rounded-full bg-muted">
                                   {transaction.status === "success" && (
                                     <CheckCircle className="h-5 w-5 text-green-500" />
@@ -605,7 +608,7 @@ useEffect(() => {
                                   )}
                                 </div>
                                 <div className="flex-1">
-                                  <div className="flex items-center space-x-2 mb-1">
+                                  <div className="flex flex-wrap items-center gap-2 mb-1">                                    
                                     <h4 className="font-medium text-sm">
                                       {transaction.description}
                                     </h4>
@@ -638,7 +641,7 @@ useEffect(() => {
                               </div>
 
                               <div className="flex items-center space-x-3">
-                                <div className="text-right">
+                                <div className="text-left sm:text-right shrink-0">
                                   <div className="flex items-center space-x-1">
                                     <span className="text-sm font-semibold text-green-600">
                                       +{transaction.credits}

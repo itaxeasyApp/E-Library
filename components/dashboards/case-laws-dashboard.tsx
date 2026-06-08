@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -931,7 +931,7 @@ export function CaseLawsDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 overflow-x-hidden">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
       {/* Header */}
       <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -955,8 +955,8 @@ export function CaseLawsDashboard() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+      <main className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 md:py-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {stats.map((stat, index) => (
             <Card
               key={index}
@@ -992,7 +992,7 @@ export function CaseLawsDashboard() {
           onValueChange={setActiveTab}
           className="space-y-6"
         >
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto gap-2">
             <TabsTrigger value="search">Search Cases</TabsTrigger>
             <TabsTrigger value="browse">Browse by Category</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
@@ -1002,7 +1002,7 @@ export function CaseLawsDashboard() {
             <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-sm">
               <CardContent className="p-6">
                 <div className="space-y-4">
-                  <div className="flex gap-4">
+                  <div className="flex flex-col sm:flex-row gap-3">
                     <div className="flex-1">
                       <div className="relative">
                         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-500" />
@@ -1018,6 +1018,7 @@ export function CaseLawsDashboard() {
                       </div>
                     </div>
                     <Button
+                      className="w-full sm:w-auto"
                       onClick={() => searchCases(searchQuery)}
                       disabled={loading}
                     >
@@ -1026,7 +1027,7 @@ export function CaseLawsDashboard() {
                     </Button>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                     <Select
                       value={selectedCategory}
                       onValueChange={(value) =>
@@ -1261,7 +1262,7 @@ export function CaseLawsDashboard() {
                 </div>
               ) : (
                 <div className="overflow-x-auto bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                  <table className="w-full border-collapse bg-white dark:bg-gray-800">
+                  <table className="min-w-[1200px] w-full border-collapse bg-white dark:bg-gray-800">
                     <thead>
                       <tr className="bg-gray-50 dark:bg-gray-700">
                         <th className="border-b border-gray-200 dark:border-gray-600 px-4 py-3 text-left font-semibold w-8 text-gray-900 dark:text-white"></th>
@@ -1291,8 +1292,7 @@ export function CaseLawsDashboard() {
 
                     <tbody>
                       {loading
-                        ? 
-                          Array.from({ length: 5 }).map((_, idx) => (
+                        ? Array.from({ length: 5 }).map((_, idx) => (
                             <tr
                               key={`loading-${idx}`}
                               className="animate-pulse border-b border-gray-200 dark:border-gray-600"
@@ -1319,7 +1319,6 @@ export function CaseLawsDashboard() {
                                 }`}
                                 onClick={() => toggleRow(caseItem.id)}
                               >
-                             
                                 <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 text-center align-top">
                                   {isExpanded ? (
                                     <ChevronDown className="h-4 w-4 text-gray-500 dark:text-gray-400" />
@@ -1330,13 +1329,13 @@ export function CaseLawsDashboard() {
 
                                 {/* Case No. */}
                                 <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top">
-                                  <div className="text-sm font-medium truncate text-gray-900 dark:text-white">
+                                  <div className="text-sm font-medium break-words text-gray-900 dark:text-white">
                                     {caseItem.caseNumber}
                                   </div>
                                 </td>
 
-                           
-                                <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top max-w-xs">
+                                <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top min-w-[350px]">
+                                  {" "}
                                   <div
                                     className={`font-bold text-sm text-gray-900 dark:text-white ${
                                       !isExpanded ? "truncate" : ""
@@ -1352,8 +1351,7 @@ export function CaseLawsDashboard() {
                                   )}
                                 </td>
 
-                              
-                                <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top max-w-32">
+                               <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top min-w-[180px]">
                                   <div className="flex items-center gap-1">
                                     <MapPin className="h-4 w-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
                                     <span
@@ -1367,8 +1365,7 @@ export function CaseLawsDashboard() {
                                   </div>
                                 </td>
 
-                            
-                                <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top max-w-32">
+                                <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top min-w-[180px]">
                                   <div
                                     className={`text-sm text-gray-900 dark:text-white ${
                                       !isExpanded ? "truncate" : ""
@@ -1379,7 +1376,6 @@ export function CaseLawsDashboard() {
                                   </div>
                                 </td>
 
-                             
                                 <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top">
                                   <div className="flex items-center gap-1">
                                     <Calendar className="h-4 w-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
@@ -1404,7 +1400,6 @@ export function CaseLawsDashboard() {
                                   )}
                                 </td>
 
-                                
                                 <td className="border-r border-gray-200 dark:border-gray-600 px-4 py-3 align-top max-w-36">
                                   <div className="space-y-1">
                                     <Badge
@@ -1433,7 +1428,6 @@ export function CaseLawsDashboard() {
                                   </div>
                                 </td>
 
-                           
                                 <td className="px-4 py-3 align-top">
                                   <div className="flex flex-col gap-1">
                                     <Button
@@ -1441,9 +1435,8 @@ export function CaseLawsDashboard() {
                                       variant="outline"
                                       className="h-8 px-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                                       onClick={async (e) => {
-                                        e.stopPropagation(); 
+                                        e.stopPropagation();
 
-                                      
                                         const viewedCasesKey = "viewed-cases";
                                         const viewedCases = JSON.parse(
                                           sessionStorage.getItem(
@@ -1453,7 +1446,6 @@ export function CaseLawsDashboard() {
                                         const caseId = caseItem.caseNumber;
 
                                         if (viewedCases.includes(caseId)) {
-                                        
                                           sessionStorage.setItem(
                                             `case-${caseId}-accessed`,
                                             "true",
@@ -1462,7 +1454,6 @@ export function CaseLawsDashboard() {
                                           return;
                                         }
 
-                                       
                                         if (
                                           !hasEnoughCredits(
                                             creditCosts.DOCUMENT_VIEW,
@@ -1477,21 +1468,18 @@ export function CaseLawsDashboard() {
                                           return;
                                         }
 
-                                      
                                         const success = await spendCredits(
                                           creditCosts.DOCUMENT_VIEW,
                                           `Case Details View: ${caseItem.title}`,
                                         );
 
                                         if (success) {
-                                        
                                           viewedCases.push(caseId);
                                           sessionStorage.setItem(
                                             viewedCasesKey,
                                             JSON.stringify(viewedCases),
                                           );
 
-                                      
                                           sessionStorage.setItem(
                                             `case-${caseId}-accessed`,
                                             "true",
@@ -1558,8 +1546,6 @@ export function CaseLawsDashboard() {
               )}
             </div>
           </TabsContent>
-
-
 
           <TabsContent value="browse" className="space-y-3">
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -1789,12 +1775,12 @@ export function CaseLawsDashboard() {
         </Tabs>
       </main>
 
-      <div className="flex justify-between items-center mt-4 mb-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div className="flex flex-col md:flex-row gap-4 justify-between items-center mt-4 mb-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <span className="text-sm text-gray-600 dark:text-gray-300">
           Showing page {currentPage} of {totalPages}
         </span>
 
-        <nav className="inline-flex items-center space-x-1">
+        <nav className="flex flex-wrap justify-center gap-2">
           {/* Previous Button */}
           <button
             onClick={() =>

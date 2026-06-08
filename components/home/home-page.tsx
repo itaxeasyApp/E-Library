@@ -1,419 +1,414 @@
-"use client"
+"use client";
+import { useRouter, usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
-import { useState } from "react"
-import { useSession, signOut } from "next-auth/react"
-import { useTheme } from "next-themes"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import CountUp from "react-countup";
 import {
-  FileText,
-  Scale,
   BookOpen,
-  Calculator,
-  Building,
-  TrendingUp,
-  Users,
-  Search,
-  ArrowRight,
-  Sparkles,
-  Zap,
-  Heart,
+  User,
   Moon,
   Sun,
+  LogIn,
   LogOut,
-  User,
-} from "lucide-react"
-import Link from "next/link"
+  Menu,
+  X} from "lucide-react";
+import { useTheme } from "next-themes";
 
-const features = [
-  {
-    title: "AI Case Law Search",
-    description:
-      "Search across Supreme Court, High Courts, ITAT & Income Tax Department cases with intelligent filtering.",
-    icon: Search,
-    href: "/case-laws",
-    color: "from-blue-500 to-cyan-500",
-    bgColor: "bg-blue-50 dark:bg-blue-950",
-    count: 50000, // ✅ number instead of "50,000+"
-    features: ["Advanced semantic search", "Citation network analysis", "Real-time case updates", "Precedent tracking"],
-  },
-  {
-    title: "Smart Document Hub",
-    description: "Generate and manage legal documents with AI-powered assistance and intelligent suggestions.",
-    icon: FileText,
-    href: "/documents",
-    color: "from-purple-500 to-pink-500",
-    bgColor: "bg-purple-50 dark:bg-purple-950",
-    count: 25, // ✅ number
-    features: ["Partnership deed generator", "HUF deed automation", "Reply letter templates", "Document analytics"],
-  },
-  {
-    title: "Valuation Intelligence",
-    description:
-      "Professional property and asset valuation with AI-powered market analysis and comprehensive reporting.",
-    icon: Scale,
-    href: "/valuation",
-    color: "from-green-500 to-emerald-500",
-    bgColor: "bg-green-50 dark:bg-green-950",
-    count: 500, // ✅ number
-    features: ["Property valuation", "Asset assessment", "Market analysis", "Compliance reports"],
-  },
-]
+export default function Navbar() {
+  const router = useRouter();
+  const pathname = usePathname();
 
-const quickActions = [
-  { name: "Partnership Deed", icon: Users, href: "/forms/partnership" },
-  { name: "HUF Deed", icon: Users, href: "/forms/huf" },
-  { name: "Reply Letter", icon: FileText, href: "/forms/reply" },
-  { name: "Wealth Certificate", icon: Calculator, href: "/forms/wealth" },
-  { name: "Valuation Report", icon: Building, href: "/valuation/new" },
-  { name: "Case Search", icon: Scale, href: "/case-laws/search" },
-]
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-const stats = [
-  { label: "Active Users", value: "10,000+", change: "+15%" },
-  { label: "Documents Processed", value: "1M+", change: "+25%" },
-  { label: "Cases Searched", value: "500K+", change: "+30%" },
-  { label: "Forms Generated", value: "100K+", change: "+20%" },
-]
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-export function HomePage() {
-  const { data: session } = useSession()
-  const { theme, setTheme } = useTheme()
-  const [favorites, setFavorites] = useState<string[]>([])
+  useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    setIsLoggedIn(!!token);
+  }, [pathname]);
 
-  const toggleFavorite = (id: string) => {
-    setFavorites((prev) => (prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]))
+  const handleLogout = () => {
+    sessionStorage.removeItem("token");
+    setIsLoggedIn(false);
+    router.replace("/");
+  };
+
+  const handleHomeClick = () => {
+    const token = sessionStorage.getItem("token");
+    router.push(token ? "/home" : "/dashboard");
+  };
+
+  if (!mounted) {
+    return (
+      <header className="sticky top-0 z-50 w-full h-14 sm:h-16 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900" />
+    );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-              <BookOpen className="h-6 w-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold">E-Library</h1>
-              <p className="text-sm text-muted-foreground">by iTax Easy</p>
-            </div>
-          </div>
-
-          <div className="flex items-center space-x-4">
-            {session && (
-              <Badge variant="secondary" className="hidden sm:flex">
-                <User className="w-3 h-3 mr-1" />
-                {session.user?.name}
-              </Badge>
-            )}
-
-            <Button variant="ghost" size="icon" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
-              <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-              <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-            </Button>
-
-            {session ? (
-              <Button variant="outline" onClick={() => signOut()}>
-                <LogOut className="w-4 h-4 mr-2" />
-                Sign Out
-              </Button>
-            ) : (
-              <div className="flex items-center space-x-2">
-                <Button variant="outline" asChild>
-                  <Link href="/auth/signin">Sign In</Link>
-                </Button>
-                <Button asChild>
-                  <Link href="/auth/signin">Start Free Trial</Link>
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* Hero Section */}
-      <section className="relative overflow-hidden py-24">
-        <div className="container">
-          <div className="text-center">
-            <Badge variant="outline" className="mb-4">
-              <Sparkles className="mr-2 h-4 w-4" />
-              Professional Legal Document Management
-            </Badge>
-            <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
-              <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                E-Library
-              </span>
-            </h1>
-            <p className="mx-auto mt-6 max-w-[700px] text-lg text-muted-foreground sm:text-xl">
-              Professional legal document management with real-time case law search, AI-powered document generation, and
-              comprehensive valuation reports.
-            </p>
-            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center">
-              <Button size="lg" asChild>
-                <Link href="/case-laws">
-                  <Search className="mr-2 h-5 w-5" />
-                  Search Case Laws
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild>
-                <Link href="/documents">
-                  <FileText className="mr-2 h-5 w-5" />
-                  Manage Documents
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-       <section className="py-12 px-4">
-  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-    {features.map((feature, idx) => (
-      <Card
-        key={idx}
-        className={`${feature.bgColor} p-6 flex flex-col items-center text-center`}
-      >
-        <feature.icon className="w-10 h-10 mb-4 text-blue-600" />
-        <h3 className="text-lg font-semibold mb-2">{feature.title}</h3>
-        <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
-          {feature.description}
-        </p>
-
-        {/* ✅ Animated Count goes here */}
-        <div className="text-2xl font-bold text-blue-600 mb-4">
-          <CountUp end={feature.count} duration={3} separator="," />+
-        </div>
-
-        {/* Feature list */}
-        <div className="flex flex-wrap justify-center gap-2">
-          {feature.features.map((item, i) => (
-            <Badge key={i} className="px-3 py-1">
-              {item}
-            </Badge>
-          ))}
-        </div>
-
-        <Link
-          href={feature.href}
-          className="mt-4 text-sm text-blue-600 hover:underline"
+    <header
+      className="
+        sticky top-0 z-50 w-full
+        border-b border-gray-200/40
+        dark:border-gray-700/40
+        bg-white/80
+        dark:bg-gray-900/80
+        backdrop-blur-xl
+        supports-[backdrop-filter]:bg-white/70
+        dark:supports-[backdrop-filter]:bg-gray-900/70
+      "
+    >
+      <div
+        className="
+          max-w-7xl
+          mx-auto
+          px-2
+          sm:px-4
+          md:px-6
+          lg:px-8
+          xl:px-10">
+            
+        <div
+          className="
+            flex
+            items-center
+            justify-between
+            h-14
+            sm:h-16
+            gap-2
+          "
         >
-          Explore →
-        </Link>
-      </Card>
-    ))}
-  </div>
-</section>
-      {/* Stats Section */}
-      <section className="py-12 bg-muted/50">
-        <div className="container">
-          <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
-            {stats.map((stat, index) => (
-              <div key={index} className="text-center">
-                <div className="text-3xl font-bold text-primary md:text-4xl">{stat.value}</div>
-                <div className="text-muted-foreground">{stat.label}</div>
-                <div className="flex items-center justify-center text-green-600 text-sm mt-1">
-                  <TrendingUp className="h-4 w-4 mr-1" />
-                  {stat.change}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+          {/* Logo */}
+          <div
+            onClick={handleHomeClick}
+            className="
+              flex
+              items-center
+              gap-2
+              sm:gap-3
+              cursor-pointer
+              min-w-0
+              flex-1
+            "
+          >
+            <div
+              className="
+                w-8 h-8
+                sm:w-10 sm:h-10
+                lg:w-11 lg:h-11
+                rounded-xl
+                bg-gradient-to-r
+                from-blue-600
+                to-purple-600
+                flex
+                items-center
+                justify-center
+                shadow-md
+                shrink-0
+              "
+            >
+              <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+            </div>
 
-      {/* Features Grid */}
-      <section className="py-12">
-        <div className="container">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
-              Comprehensive Legal Solutions
-            </h2>
-            <p className="mx-auto mt-4 max-w-[700px] text-muted-foreground md:text-xl">
-              Everything you need for professional legal document management and case law research
-            </p>
-          </div>
-
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {features.map((feature, index) => (
-              <Card
-                key={index}
-                className="group relative overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300"
+            <div className="min-w-0">
+              <h1
+                className="
+                  font-bold
+                  truncate
+                  text-sm
+                  sm:text-lg
+                  md:text-xl
+                  bg-gradient-to-r
+                  from-blue-600
+                  to-purple-600
+                  bg-clip-text
+                  text-transparent
+                "
               >
-                <div className={`absolute inset-0 ${feature.bgColor} opacity-50`} />
-                <CardContent className="relative p-8">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className={`p-4 rounded-2xl bg-gradient-to-r ${feature.color} shadow-lg`}>
-                      <feature.icon className="h-8 w-8 text-white" />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary" className="text-xs font-semibold">
-                        {feature.count}
-                      </Badge>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => toggleFavorite(feature.title)}
-                        className="p-1 h-8 w-8"
-                      >
-                        <Heart
-                          className={`h-4 w-4 ${
-                            favorites.includes(feature.title) ? "fill-red-500 text-red-500" : "text-muted-foreground"
-                          }`}
-                        />
-                      </Button>
-                    </div>
-                  </div>
+                E-Library
+              </h1>
 
-                  <h3 className="text-2xl font-bold mb-3 group-hover:text-primary transition-colors">
-                    {feature.title}
-                  </h3>
-                  <p className="text-muted-foreground mb-6 leading-relaxed">{feature.description}</p>
-
-                  <ul className="space-y-2 mb-6">
-                    {feature.features.map((item, itemIndex) => (
-                      <li key={itemIndex} className="flex items-center text-sm">
-                        <Zap className="h-4 w-4 mr-3 text-yellow-500" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <Button asChild className="w-full">
-                    <Link href={feature.href}>
-                      Explore <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Quick Actions */}
-      <section className="py-12 bg-muted/50">
-        <div className="container">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold tracking-tighter">Quick Actions</h2>
-            <p className="text-muted-foreground mt-2">Frequently used tools and forms</p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-            {quickActions.map((action, index) => (
-              <Card key={index} className="group cursor-pointer hover:shadow-lg transition-all duration-300">
-                <Link href={action.href}>
-                  <CardContent className="p-6 text-center">
-                    <action.icon className="h-8 w-8 mx-auto mb-3 text-primary group-hover:scale-110 transition-transform" />
-                    <p className="text-sm font-medium">{action.name}</p>
-                  </CardContent>
-                </Link>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t bg-background">
-        <div className="container py-12">
-          <div className="grid gap-8 md:grid-cols-4">
-            <div>
-              <div className="flex items-center space-x-3 mb-4">
-                <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-                  <BookOpen className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-bold">E-Library</h3>
-                  <p className="text-sm text-muted-foreground">by iTax Easy</p>
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Professional legal document management for tax practitioners and legal professionals.
+              <p
+                className="
+                  hidden
+                  sm:block
+                  text-[10px]
+                  md:text-xs
+                  text-gray-500
+                  dark:text-gray-400
+                  truncate
+                "
+              >
+                by iTax Easy
               </p>
             </div>
-
-            <div>
-              <h4 className="font-semibold mb-4">Features</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link href="/case-laws" className="hover:text-foreground">
-                    Case Law Search
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/documents" className="hover:text-foreground">
-                    Document Generation
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/valuation" className="hover:text-foreground">
-                    Valuation Reports
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/library" className="hover:text-foreground">
-                    Legal Library
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-semibold mb-4">Legal</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link href="/privacy" className="hover:text-foreground">
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms" className="hover:text-foreground">
-                    Terms of Service
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/cookies" className="hover:text-foreground">
-                    Cookie Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/disclaimer" className="hover:text-foreground">
-                    Disclaimer
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-semibold mb-4">Contact</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>elibrary@itaxeasy.com</li>
-                <li>
-                  <Link href="/support" className="hover:text-foreground">
-                    Support Center
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/docs" className="hover:text-foreground">
-                    Documentation
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/api" className="hover:text-foreground">
-                    API Reference
-                  </Link>
-                </li>
-              </ul>
-            </div>
           </div>
 
-          <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
-            <p>Copyright © 2025 iTax Easy Private Limited. All rights reserved.</p>
+          {/* Desktop Menu */}
+          <div
+            className="
+              hidden
+              md:flex
+              items-center
+              gap-2
+              lg:gap-3
+              shrink-0
+            "
+          >
+            {/* Theme Toggle */}
+            <button
+              onClick={() =>
+                setTheme(theme === "dark" ? "light" : "dark")
+              }
+              className="
+                w-9 h-9
+                lg:w-10 lg:h-10
+                rounded-xl
+                flex
+                items-center
+                justify-center
+                border
+                border-gray-200
+                dark:border-gray-700
+                hover:bg-gray-100
+                dark:hover:bg-gray-800
+                transition-all
+              "
+            >
+              {theme === "dark" ? (
+                <Moon className="w-4 h-4" />
+              ) : (
+                <Sun className="w-4 h-4" />
+              )}
+            </button>
+
+            {isLoggedIn ? (
+              <>
+                <button
+                  onClick={() => router.push("/profile")}
+                  className="
+                    flex
+                    items-center
+                    gap-2
+                    px-3
+                    lg:px-4
+                    h-9
+                    lg:h-10
+                    rounded-xl
+                    text-sm
+                    text-white
+                    whitespace-nowrap
+                    bg-gradient-to-r
+                    from-blue-600
+                    to-purple-600
+                    shadow-md
+                    hover:shadow-lg
+                    hover:scale-[1.02]
+                    transition-all
+                  "
+                >
+                  <User className="w-4 h-4" />
+                  Profile
+                </button>
+
+                <button
+                  onClick={handleLogout}
+                  className="
+                    flex
+                    items-center
+                    gap-2
+                    px-3
+                    lg:px-4
+                    h-9
+                    lg:h-10
+                    rounded-xl
+                    text-sm
+                    whitespace-nowrap
+                    border
+                    border-red-300
+                    text-red-600
+                    hover:bg-red-50
+                    dark:hover:bg-red-900/20
+                    transition-all
+                  "
+                >
+                  <LogOut className="w-4 h-4" />
+                  Logout
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => router.push("/auth/signin")}
+                className="
+                  flex
+                  items-center
+                  gap-2
+                  px-4
+                  h-9
+                  lg:h-10
+                  rounded-xl
+                  text-sm
+                  text-white
+                  bg-gradient-to-r
+                  from-blue-600
+                  to-purple-600
+                  shadow-md
+                  hover:shadow-lg
+                  hover:scale-[1.02]
+                  transition-all
+                "
+              >
+                <LogIn className="w-4 h-4" />
+                Sign In
+              </button>
+            )}
+          </div>
+
+          {/* Mobile Menu Buttons */}
+          <div className="flex md:hidden items-center gap-2 shrink-0">
+            <button
+              onClick={() =>
+                setTheme(theme === "dark" ? "light" : "dark")
+              }
+              className="
+                w-9 h-9
+                rounded-lg
+                flex
+                items-center
+                justify-center
+                border
+                border-gray-200
+                dark:border-gray-700
+              "
+            >
+              {theme === "dark" ? (
+                <Moon className="w-4 h-4" />
+              ) : (
+                <Sun className="w-4 h-4" />
+              )}
+            </button>
+
+            <button
+              onClick={() =>
+                setMobileMenuOpen(!mobileMenuOpen)
+              }
+              className="
+                w-9 h-9
+                rounded-lg
+                flex
+                items-center
+                justify-center
+                border
+                border-gray-200
+                dark:border-gray-700
+              "
+            >
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
+            </button>
           </div>
         </div>
-      </footer>
-    </div>
-  )
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div
+            className="
+              md:hidden
+              pb-4
+              pt-2
+              border-t
+              border-gray-200
+              dark:border-gray-700
+            "
+          >
+            <div className="flex flex-col gap-3">
+              {isLoggedIn ? (
+                <>
+                  <button
+                    onClick={() => {
+                      router.push("/profile");
+                      setMobileMenuOpen(false);
+                    }}
+                    className="
+                      w-full
+                      h-11
+                      rounded-xl
+                      flex
+                      items-center
+                      justify-center
+                      gap-2
+                      text-sm
+                      font-medium
+                      text-white
+                      bg-gradient-to-r
+                      from-blue-600
+                      to-purple-600
+                    "
+                  >
+                    <User className="w-4 h-4" />
+                    Profile
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      handleLogout();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="
+                      w-full
+                      h-11
+                      rounded-xl
+                      flex
+                      items-center
+                      justify-center
+                      gap-2
+                      text-sm
+                      font-medium
+                      border
+                      border-red-300
+                      text-red-600
+                    "
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={() => {
+                    router.push("/auth/signin");
+                    setMobileMenuOpen(false);
+                  }}
+                  className="
+                    w-full
+                    h-11
+                    rounded-xl
+                    flex
+                    items-center
+                    justify-center
+                    gap-2
+                    text-sm
+                    font-medium
+                    text-white
+                    bg-gradient-to-r
+                    from-blue-600
+                    to-purple-600
+                  "
+                >
+                  <LogIn className="w-4 h-4" />
+                  Sign In
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+  );
 }
