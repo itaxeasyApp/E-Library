@@ -54,17 +54,30 @@ export async function fetchIndianKanoonData(props: FetchKanoonProps = {}): Promi
       }
     );
 
-    console.log("✅ API Response received, status:", response.status);
-    console.log("📊 Response data keys:", Object.keys(response.data || {}));
+    // console.log("✅ API Response received, status:", response.status);
+    // console.log("📊 Response data keys:", Object.keys(response.data || {}));
     
-    if (response.data?.docs) {
-      console.log(`📄 Found ${response.data.docs.length} cases`);
-      return response.data.docs;
-    } else {
-      console.warn("⚠️ No 'docs' field in response");
-      console.log("Response structure:", response.data);
-      return [];
-    }
+    // if (response.data?.docs) {
+    //   console.log(`📄 Found ${response.data.docs.length} cases`);
+    //   return response.data.docs;
+    // } else {
+    //   console.warn("⚠️ No 'docs' field in response");
+    //   console.log("Response structure:", response.data);
+    //   return [];
+    // }
+
+console.log("========== FULL API RESPONSE ==========");
+console.log(JSON.stringify(response.data, null, 2));
+console.log("=======================================");
+
+if (response.data?.docs) {
+  console.log(`📄 Found ${response.data.docs.length} cases`);
+  console.log("Found field:", response.data.found);
+  return response.data.docs;
+} else {
+  console.log("No docs received");
+  return [];
+}
 
   } catch (error: any) {
     console.error("❌ Error fetching Indian Kanoon data:");

@@ -44,7 +44,8 @@ function getCategorySearchQuery(category: string): string {
     case 'ITAT':
       return "(income tax appellate tribunal OR ITAT OR income-tax appellate tribunal OR income tax appellate court)";
     case 'GST':
-      return "(GST OR goods and services tax OR goods service tax OR central excise OR customs)";
+      return "GST";
+      // return "(GST OR goods and services tax OR goods service tax OR central excise OR customs)";
     case 'INCOME_TAX':
       return "(income tax -appellate -tribunal OR IT department OR income tax officer OR ITO)";
     case 'HIGH_COURT':
@@ -226,7 +227,8 @@ async function syncKanoonData(targetInput?: string) {
     
     // Fetch cases from pages 1 to 5 for comprehensive data
     const allCases: IKanoonResult[] = [];
-   const pagesToFetch = Array.from({ length: 200 }, (_, i) => i);
+  //  const pagesToFetch = Array.from({ length: 200 }, (_, i) => i);
+  const pagesToFetch = [0];
  // Fetching first 10 pages for better coverage
 
     for (const pageNum of pagesToFetch) {
