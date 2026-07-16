@@ -1,6 +1,5 @@
 import axios from "axios";
 
-
 const INDIAN_KANOON_TOKEN = process.env.KANOON_API_KEY || "";
 const INDIAN_KANOON_ENDPOINT = process.env.KANOON_API_URL || "https://api.indiankanoon.org";
 

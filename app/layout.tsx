@@ -1,4 +1,92 @@
 
+// import type React from "react";
+// import type { Metadata } from "next";
+// import { Inter } from "next/font/google";
+// import Script from "next/script";
+// import { lazy, Suspense } from "react";
+
+// import { ThemeProvider } from "@/components/theme-provider";
+// import { Toaster } from "@/components/ui/toaster";
+// import { HydrationFix } from "@/components/hydration-fix";
+// import AppLayouts from "@/layouts/AppLayouts";
+// import { AuthProvider } from "@/components/auth-provider";
+
+// import "./globals.css";
+
+// const inter = Inter({ subsets: ["latin"] });
+
+// /* Lazy Load Chatbot */
+// const Chatbot = lazy(() => import("@/components/chatbot-gemini/index"));
+
+// export const metadata: Metadata = {
+//   title: "E-Library - Professional Legal Solutions",
+//   description:
+//     "AI-powered legal document management and case law research platform",
+//   icons: {
+//     icon: "/favicon.png",
+//   },
+// };
+
+// const GA_MEASUREMENT_ID = "G-VG01L0GNKQ";
+
+// export default function RootLayout({
+//   children,
+// }: {
+//   children: React.ReactNode;
+// }) {
+//   return (
+//     <html lang="en" suppressHydrationWarning>
+//       <body className={inter.className} suppressHydrationWarning>
+
+//         {/* Razorpay Script */}
+//         <Script
+//           src="https://checkout.razorpay.com/v1/checkout.js"
+//           strategy="beforeInteractive"
+//         />
+
+//         {/* Google Analytics (GA4) */}
+//         <Script
+//           src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+//           strategy="afterInteractive"
+//         />
+
+//         <Script id="google-analytics" strategy="afterInteractive">
+//           {`
+//             window.dataLayer = window.dataLayer || [];
+//             function gtag(){dataLayer.push(arguments);}
+//             gtag('js', new Date());
+//             gtag('config', '${GA_MEASUREMENT_ID}', {
+//               page_path: window.location.pathname,
+//             });
+//           `}
+//         </Script>
+
+//         <HydrationFix />
+
+//         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+//           <AuthProvider>
+//             <AppLayouts>
+//               {children}
+
+//               {/* Global Toaster */}
+//               <Toaster />
+
+//               {/* Global Chatbot */}
+//               <Suspense fallback={null}>
+//                 <div className="fixed bottom-6 right-6 z-50">
+//                   <Chatbot />
+//                 </div>
+//               </Suspense>
+
+//             </AppLayouts>
+//           </AuthProvider>
+//         </ThemeProvider>
+
+//       </body>
+//     </html>
+//   );
+// }
+
 import type React from "react";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
@@ -15,7 +103,6 @@ import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
 
-/* Lazy Load Chatbot */
 const Chatbot = lazy(() => import("@/components/chatbot-gemini/index"));
 
 export const metadata: Metadata = {
@@ -27,6 +114,9 @@ export const metadata: Metadata = {
   },
 };
 
+const GA_MEASUREMENT_ID = "G-VG01L0GNKQ";
+const ADSENSE_CLIENT = "ca-pub-1410576073384109";
+
 export default function RootLayout({
   children,
 }: {
@@ -36,23 +126,56 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className} suppressHydrationWarning>
 
-        {/* Razorpay Script */}
+        {/* Razorpay */}
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"
           strategy="beforeInteractive"
         />
 
+        {/* Google Analytics */}
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+          strategy="afterInteractive"
+        />
+
+        <Script
+          id="google-analytics"
+          strategy="afterInteractive"
+        >
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', '${GA_MEASUREMENT_ID}', {
+              page_path: window.location.pathname,
+            });
+          `}
+        </Script>
+
+        {/* Google AdSense */}
+        <Script
+          id="google-adsense"
+          async
+          strategy="afterInteractive"
+          crossOrigin="anonymous"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+        />
+
         <HydrationFix />
 
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+        >
           <AuthProvider>
             <AppLayouts>
+
               {children}
 
-              {/* Global Toaster */}
               <Toaster />
 
-              {/* Global Chatbot (Visible on All Pages) */}
               <Suspense fallback={null}>
                 <div className="fixed bottom-6 right-6 z-50">
                   <Chatbot />
