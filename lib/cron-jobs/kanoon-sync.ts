@@ -2,7 +2,7 @@ import { PrismaClient } from '@prisma/client';
 import { fetchIndianKanoonData, fetchCaseByTid, IKanoonResult } from '../kanoon-api';
 import cron from 'node-cron';
 
-const prisma = new PrismaClient();
+ const prisma = new PrismaClient();
 
 // Helper function to retry API calls
 async function fetchIndianKanoonDataWithRetry(props: any, maxRetries = 3): Promise<IKanoonResult[]> {
