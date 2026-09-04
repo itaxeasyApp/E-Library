@@ -1020,19 +1020,164 @@ const logout = async (id: string): Promise<void> => {
     }
   };
 
-  const useCredits = async (amount: number) => {
-    if (!user?.id) throw new Error("User not authenticated");
-    await AuthService.updateUser(user.id, {
-      credits: (user.credits || 0) - amount,
-    });
-  };
+  // const useCredits = async (amount: number) => {
+  //   if (!user?.id) throw new Error("User not authenticated");
+  //   await AuthService.updateUser(user.id, {
+  //     credits: (user.credits || 0) - amount,
+  //   });
+  // };
 
-  const addCredits = async (amount: number) => {
-    if (!user?.id) throw new Error("User not authenticated");
-    await AuthService.updateUser(user.id, {
-      credits: (user.credits || 0) + amount,
-    });
-  };
+  // const addCredits = async (amount: number) => {
+  //   if (!user?.id) throw new Error("User not authenticated");
+  //   await AuthService.updateUser(user.id, {
+  //     credits: (user.credits || 0) + amount,
+  //   });
+  // };
+
+  /* =====================================================
+     CREDIT MANAGEMENT
+  ===================================================== */
+
+  const useCredits = useCallback(
+    async (amount: number): Promise<void> => {
+      if (!user?.id) {
+        throw new Error("User not authenticated");
+      }
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error("Invalid credit amount");
+      }
+
+      const currentCredits = Number(user.credits ?? 0);
+
+      if (currentCredits < amount) {
+        throw new Error(
+          `Insufficient credits. You need ${amount} credits but have ${currentCredits}.`
+        );
+      }
+
+      const newCredits = currentCredits - amount;
+
+      try {
+        // Update credits in backend
+        const response = await AuthService.updateUser(user.id, {
+          credits: newCredits,
+        });
+
+        if (!response?.success) {
+          throw new Error(
+            response?.message || "Failed to update credits"
+          );
+        }
+
+        /*
+         * Keep AuthProvider state synchronized with database.
+         * This is important because the next credit operation
+         * must use the latest balance.
+         */
+        const apiData = response?.data as any;
+
+        if (apiData?.token) {
+          saveToken(apiData.token);
+        }
+
+        if (apiData?.user) {
+          const updatedUser = apiData.user as Partial<User>;
+
+          setUser((prevUser) => {
+            if (!prevUser) return null;
+
+            return {
+              ...prevUser,
+              ...updatedUser,
+              credits: Number(updatedUser.credits ?? newCredits),
+            };
+          });
+        } else {
+          // Safe fallback when API does not return user data
+          setUser((prevUser) => {
+            if (!prevUser) return null;
+
+            return {
+              ...prevUser,
+              credits: newCredits,
+            };
+          });
+        }
+      } catch (error) {
+        console.error("Error using credits:", error);
+        throw error;
+      }
+    },
+    [user, saveToken]
+  );
+
+  const addCredits = useCallback(
+    async (amount: number): Promise<void> => {
+      if (!user?.id) {
+        throw new Error("User not authenticated");
+      }
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error("Invalid credit amount");
+      }
+
+      const currentCredits = Number(user.credits ?? 0);
+      const newCredits = currentCredits + amount;
+
+      try {
+        // Update credits in backend
+        const response = await AuthService.updateUser(user.id, {
+          credits: newCredits,
+        });
+
+        if (!response?.success) {
+          throw new Error(
+            response?.message || "Failed to add credits"
+          );
+        }
+
+        /*
+         * Keep AuthProvider state synchronized with database.
+         */
+        const apiData = response?.data as any;
+
+        if (apiData?.token) {
+          saveToken(apiData.token);
+        }
+
+        if (apiData?.user) {
+          const updatedUser = apiData.user as Partial<User>;
+
+          setUser((prevUser) => {
+            if (!prevUser) return null;
+
+            return {
+              ...prevUser,
+              ...updatedUser,
+              credits: Number(updatedUser.credits ?? newCredits),
+            };
+          });
+        } else {
+          // Safe fallback when API does not return user data
+          setUser((prevUser) => {
+            if (!prevUser) return null;
+
+            return {
+              ...prevUser,
+              credits: newCredits,
+            };
+          });
+        }
+      } catch (error) {
+        console.error("Error adding credits:", error);
+        throw error;
+      }
+    },
+    [user, saveToken]
+  );
+
+
 
   return (
     <AuthContext.Provider
